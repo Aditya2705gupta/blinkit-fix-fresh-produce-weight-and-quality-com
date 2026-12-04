@@ -2,28 +2,250 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>Fix fresh-produce weight and quality complaints store by store</title>
+  <title>Find the dark stores sending out underweight and overripe produce</title>
   <style>
     @page { margin: 18mm; }
-    body { font: 11pt/1.5 Georgia, serif; color: #222; max-width: 680px; margin: 0 auto; }
-    h1 { font-size: 22pt; margin: 0 0 4px; }
-    h2 { font: 600 13pt Helvetica, Arial, sans-serif; margin: 24px 0 6px; }
-    .sub, .note { font: 9pt Helvetica, Arial, sans-serif; color: #666; }
-    table { border-collapse: collapse; width: 100%; font: 9.5pt Helvetica, Arial, sans-serif; }
-    th, td { border-bottom: 1px solid #ddd; padding: 5px 8px; text-align: left; }
+    body { font: 11pt/1.55 Georgia, serif; color: #222; max-width: 680px; margin: 0 auto; }
+    h1 { font-size: 21pt; line-height: 1.2; margin: 0 0 6px; }
+    h2 { font: 600 13pt Helvetica, Arial, sans-serif; margin: 26px 0 6px; break-after: avoid; }
+    h3 { font: 600 11pt Helvetica, Arial, sans-serif; margin: 16px 0 4px; break-after: avoid; }
+    .sub, .note, figcaption { font: 9pt Helvetica, Arial, sans-serif; color: #666; }
+    table { border-collapse: collapse; width: 100%; font: 9.5pt Helvetica, Arial, sans-serif; margin: 8px 0 4px; break-inside: avoid; }
+    th, td { border-bottom: 1px solid #ddd; padding: 5px 8px; text-align: left; vertical-align: top; }
+    td.r, th.r { text-align: right; }
     img { max-width: 100%; }
+    figure { margin: 12px 0; break-inside: avoid; }
+    .big { font: 600 15pt Helvetica, Arial, sans-serif; }
+    blockquote { margin: 8px 0 8px 14px; padding-left: 10px; border-left: 3px solid #ccc; color: #444; }
+    code { font-size: 9.5pt; }
   </style>
 </head>
 <body>
-  <h1>Fix fresh-produce weight and quality complaints store by store</h1>
-  <p class="sub">An independent project on Blinkit by Aditya Gupta, NSUT. Synthetic data.</p>
-  <h2>Problem</h2><p>REPLACE: problem and public evidence.</p>
-  <h2>The customer</h2><p>REPLACE: who feels it, where in their journey, real quotes.</p>
-  <h2>Product thinking</h2><p>REPLACE: why this first, success and guardrail metrics, smallest version, trade-off.</p>
-  <h2>Approach</h2><p>REPLACE: data, SQL, model, prototype.</p>
-  <h2>Findings</h2><p>REPLACE: numbers from the code, with a table or chart.</p>
-  <h2>Recommendation</h2><p>REPLACE: what to change, who owns it, expected impact, how to test it.</p>
-  <h2>How I used AI</h2><p>REPLACE: what Claude generated, what was checked by hand, one correction.</p>
-  <p class="note">Not affiliated with or endorsed by Blinkit.</p>
+  <h1>Find the dark stores sending out underweight and overripe produce, and the right fix for each</h1>
+  <p class="sub">An independent project on Blinkit by Aditya Gupta, B.Tech, NSUT. December 2026.
+    Synthetic data shaped to public facts; findings are illustrative, not Blinkit's real numbers.</p>
+
+  <h2>Summary</h2>
+  <p>Fresh-produce complaints are not spread evenly across a city. On synthetic data for 60 dark stores in Delhi NCR
+    over 28 days, the worst 10% of stores ran at <b>12.66 fresh complaints per 1,000 fresh orders</b>, 2.2 times
+    the median store (5.63), and carried 19.2% of all fresh complaints. A simple control chart flagged 9 stores,
+    all of them real problems, and a three-way rule named the right fix for each: recalibrate scales, tighten
+    picking, or check storage.</p>
+  <p>Fixing the 8 stores with a sized fix would cut their complaint rate from 11.71 to 5.16 per 1,000 fresh orders
+    and save ₹40,340 in refunds over 28 days, at a cost of ₹18,302 in extra write-off. The catch: stricter picking
+    only pays for itself if pickers throw out fewer than 1.33 units for every complaint it prevents. A pilot must
+    measure that number before the rule spreads.</p>
+
+  <h2>1. Problem</h2>
+  <p>Three public facts frame the problem.</p>
+  <ul>
+    <li><b>Customers notice.</b> In about 45 public reviews read for this project (Trustpilot, MouthShut, App Store
+      summaries), fresh quality and weight shortfalls came up in roughly 5, including reported weight discrepancies of
+      "500g orders arriving at 350-370g" (swadeshiapps.com/e-commerce/blinkit).</li>
+    <li><b>The business already measures the cost.</b> Blinkit reports inventory loss of 1.8% of net order value in
+      Q1 FY27, mostly perishables (icoderzsolutions.com/blog/blinkit-business-model).</li>
+    <li><b>Operations are store by store.</b> Each dark store is the whole shelf for the pin codes it serves
+      (retailtribe.in), and the analyst job descriptions name SQL, Python and Tableau for operational
+      problem-solving (hiring.theinterns.org.in, jobpe.com).</li>
+  </ul>
+  <p>A city-wide complaint rate tells the fresh team that something is wrong. It does not tell the store quality lead
+    which store to visit on Monday, or what to fix when they get there.</p>
+
+  <h2>2. The customer</h2>
+  <p>The person this is for is someone cooking dinner who ordered vegetables minutes ago. They open the bag, the
+    500 g of tomatoes feels light, and some are soft. One reviewer put it plainly:</p>
+  <blockquote>"I've received soft, overripe tomatoes, stale bread, leaking milk packets, and once even a box of eggs
+    with two broken inside." (MouthShut, m.mouthshut.com/review/blinkit-review-mssqunquoop)</blockquote>
+  <p>They have no kitchen scale to prove the weight. They raise it in chat, where reviewers say getting a refund is
+    hard: "There's no proper refund option. Just some generic chatbot saying they'll check and get back."
+    (mouthshut.com/review/blinkit-review-omqomltomop). Even when the refund arrives, dinner is still short, and the
+    same store can send the same soft tomatoes tomorrow.</p>
+  <p>The two internal users are the <b>fresh category lead</b>, who owns the complaint rate, and the <b>dark-store
+    quality or operations lead</b>, who decides which stores get a visit and what changes on the picking floor.</p>
+
+  <h2>3. Product thinking</h2>
+  <table>
+    <tr><th style="width:28%">Question</th><th>Answer</th></tr>
+    <tr><td>Why this first</td><td>Complaints already carry a store and a SKU. A store-level view needs no new data, and it points at specific stores instead of the whole network.</td></tr>
+    <tr><td>Success metric</td><td>Fresh-quality complaints per 1,000 fresh orders, by store.</td></tr>
+    <tr><td>Guardrail metric</td><td>Fresh inventory loss, % of fresh sales. Cutting complaints by throwing out more stock moves cost from refunds into write-off.</td></tr>
+    <tr><td>Smallest version</td><td>One city, 60 stores, top 20 fresh SKUs, one weekly screen.</td></tr>
+    <tr><td>Trade-off made</td><td>A control chart instead of an ML model for the store flag. It is explainable to a store manager, and the model did not beat a ranking here.</td></tr>
+    <tr><td>Next test</td><td>Whether a weigh check at picking cuts weight complaints as much as recalibrating the scale, for stores that cannot get a technician quickly.</td></tr>
+  </table>
+
+  <h2 class="page">4. Approach</h2>
+  <h3>Data (synthetic)</h3>
+  <p><code>generate_dataset.py</code> builds 28 days (5 Oct to 1 Nov 2026) for 60 stores and 20 fresh SKUs with a
+    fixed seed. It is shaped to public facts: about 1,670 orders per store per day (bytepost.co.in), and weight
+    shortfalls of the 350 to 370 g per 500 g kind. Assumptions, all labelled in the code: 40% of orders contain fresh
+    produce, a 25% gross margin, a full refund per complaint, and base complaint rates of about 6 per 1,000 fresh
+    orders. The result is 1,187,069 fresh orders and 7,743 complaints.</p>
+  <table>
+    <tr><th>Table</th><th>Grain</th><th class="r">Rows</th></tr>
+    <tr><td>stores</td><td>store, zone</td><td class="r">60</td></tr>
+    <tr><td>skus</td><td>SKU with pack size, price, cost, shelf life, weighed in store</td><td class="r">20</td></tr>
+    <tr><td>store_day</td><td>fresh orders per store per day (the denominator)</td><td class="r">1,680</td></tr>
+    <tr><td>store_sku_day</td><td>order lines and units written off per store, SKU and day</td><td class="r">33,600</td></tr>
+    <tr><td>complaints</td><td>one row per complaint: store, SKU, reason, refund, reported weight</td><td class="r">7,743</td></tr>
+  </table>
+  <p>Three kinds of problem were planted, known only to the generator and used to score the flags: 6 stores that
+    pass soft produce to customers (more complaints, less write-off), 4 with a storage problem (more complaints and
+    more write-off), and 3 with a bad scale (weighed packs come out 22 to 32% short).</p>
+
+  <h3>SQL on Postgres</h3>
+  <p>Eight named queries run on a Neon Postgres database: complaint-to-order joins for the rate per 1,000, RANK and
+    NTILE for deciles, LAG for week-over-week change, window SUMs for running shares, PERCENTILE_CONT for medians and
+    ROW_NUMBER for each store's worst SKUs.</p>
+
+  <h3>Control chart</h3>
+  <p>A p-chart across stores. The network rate is p&#772; = 6.52 per 1,000. Each store's limit is
+    p&#772; + 3&radic;(p&#772;(1&minus;p&#772;)/n), where n is its fresh orders over the 4 weeks, so a small store gets a
+    wider limit and is not flagged for a handful of complaints. A flagged store then gets one of three fixes:</p>
+  <table>
+    <tr><th>Rule, in order</th><th>Fix</th><th>Why</th></tr>
+    <tr><td>Weight complaints are 30% or more of its complaints</td><td>Recalibrate scales</td><td>The packs are short, not the produce bad</td></tr>
+    <tr><td>Loss at or above the network median</td><td>Check storage</td><td>Produce spoils before picking, so more is thrown out and more still reaches customers</td></tr>
+    <tr><td>Otherwise</td><td>Tighten picking</td><td>Soft produce is sent out instead of being written off</td></tr>
+  </table>
+
+  <h3>ML comparison</h3>
+  <p>An Isolation Forest on each store-SKU's complaint rates by reason and write-off rate, against a baseline of
+    "top N store-SKUs by complaint rate", with the same alert budget of 60 out of 1,200 pairs.</p>
+
+  <h3>₹ trade-off</h3>
+  <p>For "Tighten picking" stores: refunds saved = quality refunds × catch rate; extra write-off = refunds saved ×
+    75% cost ratio × units thrown out per complaint prevented. For "Recalibrate scales" stores: refunds saved = weight
+    refunds × share fixed, with no extra write-off. Storage fixes are not sized.</p>
+
+  <h2 class="page">5. Findings</h2>
+  <figure>
+    <img src="store_quadrant.png" alt="Scatter of 60 stores: complaints per 1,000 fresh orders against inventory loss, flagged stores coloured by fix">
+    <figcaption>Each dot is a store. Coloured dots are flagged by the control chart; colour is the fix. Grey lines are
+      the medians.</figcaption>
+  </figure>
+
+  <h3>The worst stores are far from the median</h3>
+  <table>
+    <tr><th>Group</th><th class="r">Complaints per 1,000 fresh orders</th></tr>
+    <tr><td>Worst 10% of stores (6)</td><td class="r"><b>12.66</b></td></tr>
+    <tr><td>Median store</td><td class="r">5.63</td></tr>
+    <tr><td>All other stores, pooled</td><td class="r">5.85</td></tr>
+    <tr><td>Network</td><td class="r">6.52</td></tr>
+  </table>
+  <p>The 6 worst stores carry 19.2% of all fresh complaints from 10% of the stores.</p>
+
+  <h3>The control chart flags 9 stores, all real</h3>
+  <table>
+    <tr><th>Store</th><th>Zone</th><th class="r">Per 1,000</th><th class="r">Loss %</th><th class="r">Weeks over limit</th><th>Fix</th></tr>
+    <tr><td>S44</td><td>South Delhi</td><td class="r">16.57</td><td class="r">5.01</td><td class="r">4 of 4</td><td>Recalibrate scales</td></tr>
+    <tr><td>S11</td><td>Gurugram</td><td class="r">15.66</td><td class="r">4.68</td><td class="r">4 of 4</td><td>Recalibrate scales</td></tr>
+    <tr><td>S19</td><td>Central Delhi</td><td class="r">11.83</td><td class="r">3.78</td><td class="r">4 of 4</td><td>Recalibrate scales</td></tr>
+    <tr><td>S22</td><td>East Delhi</td><td class="r">11.58</td><td class="r">3.06</td><td class="r">3 of 4</td><td>Tighten picking</td></tr>
+    <tr><td>S07</td><td>Central Delhi</td><td class="r">11.08</td><td class="r">3.69</td><td class="r">3 of 4</td><td>Tighten picking</td></tr>
+    <tr><td>S41</td><td>Gurugram</td><td class="r">10.49</td><td class="r">3.47</td><td class="r">2 of 4</td><td>Tighten picking</td></tr>
+    <tr><td>S28</td><td>East Delhi</td><td class="r">10.45</td><td class="r">5.90</td><td class="r">1 of 4</td><td>Check storage</td></tr>
+    <tr><td>S53</td><td>Gurugram</td><td class="r">9.90</td><td class="r">3.52</td><td class="r">4 of 4</td><td>Tighten picking</td></tr>
+    <tr><td>S14</td><td>South Delhi</td><td class="r">8.90</td><td class="r">2.83</td><td class="r">1 of 4</td><td>Tighten picking</td></tr>
+  </table>
+  <p>It found 9 of the 13 planted problem stores with no false flags, and the fix rule matched the planted cause for
+    all 9. It missed 3 of the 4 storage stores and one picking store. The storage stores have only slightly high
+    complaint rates, but they stand out on the loss axis (two of them at 5.2% and 4.8% against a 4.03% median). This
+    is the reason the screen plots complaints against loss rather than ranking complaints alone.</p>
+
+  <h3>What customers complain about</h3>
+  <table>
+    <tr><th>Reason</th><th class="r">Complaints</th><th class="r">Share</th><th class="r">Refunds, 28 days</th></tr>
+    <tr><td>Overripe</td><td class="r">5,017</td><td class="r">64.8%</td><td class="r">₹2,03,984</td></tr>
+    <tr><td>Damaged</td><td class="r">1,500</td><td class="r">19.4%</td><td class="r">₹65,460</td></tr>
+    <tr><td>Underweight</td><td class="r">1,226</td><td class="r">15.8%</td><td class="r">₹41,411</td></tr>
+    <tr><td><b>Total</b></td><td class="r">7,743</td><td class="r"></td><td class="r">₹3,10,855</td></tr>
+  </table>
+  <p>Weight complaints are concentrated: the 3 scale stores produce 42.7% of them. Tomato 500 g leads the list
+    (169 weight complaints), and at the bad-scale stores the average reported tomato pack was 365 g.</p>
+
+  <h3>ML did not beat a simple ranking</h3>
+  <table>
+    <tr><th>Method, 60 alerts of 1,200 store-SKUs</th><th class="r">Real problems found (of 112)</th><th class="r">Weight problems found (of 42)</th></tr>
+    <tr><td>Top 60 by complaint rate (baseline)</td><td class="r">57</td><td class="r">22</td></tr>
+    <tr><td>Isolation Forest</td><td class="r">55</td><td class="r">26</td></tr>
+  </table>
+  <p>In business terms: 57 of the baseline's 60 alerts point at a real problem, and the model does slightly worse
+    overall, better only on weight problems. A version on rates relative to each SKU's median did worse (40). The
+    simple ranking and the control chart are what ship; the model would be worth revisiting with real data, where
+    problems are messier than the planted ones.</p>
+
+  <h2 class="page">6. Impact and the trade-off</h2>
+  <p>Defaults: 60% of bad units caught at picking, 1 unit thrown out per complaint prevented, 90% of weight
+    complaints removed by recalibration. Over 28 days, for the 8 stores with a sized fix:</p>
+  <table>
+    <tr><th>Measure</th><th class="r">Value</th></tr>
+    <tr><td>Refunds saved</td><td class="r">₹40,340</td></tr>
+    <tr><td>of which scale fix</td><td class="r">₹15,937</td></tr>
+    <tr><td>Extra write-off from stricter picking</td><td class="r">₹18,302</td></tr>
+    <tr><td>Net</td><td class="r"><b>₹22,038</b></td></tr>
+    <tr><td>Complaints prevented</td><td class="r">1,086</td></tr>
+    <tr><td>Complaints per 1,000 fresh orders, fixed stores</td><td class="r">11.71 to 5.16</td></tr>
+    <tr><td>Inventory loss, fixed stores (guardrail)</td><td class="r">3.69% to 3.81%</td></tr>
+  </table>
+  <h3>Break-even for stricter picking</h3>
+  <p>A refund returns the full price; a written-off unit costs 75% of it. So stricter picking pays for itself only
+    while pickers throw out fewer than 1 / 0.75 = <b>1.33 units for every complaint it prevents</b>.</p>
+  <table>
+    <tr><th>Units thrown out per complaint prevented</th><th class="r">Picking net</th><th class="r">Plan net</th><th class="r">Loss, fixed stores</th></tr>
+    <tr><td>1.0</td><td class="r">₹6,101</td><td class="r">₹22,038</td><td class="r">3.81%</td></tr>
+    <tr><td>2.0</td><td class="r">&minus;₹12,202</td><td class="r">₹3,736</td><td class="r">3.93%</td></tr>
+  </table>
+  <p>Because many customers never complain, real pickers will throw out more than one unit per complaint prevented.
+    So the case for stricter picking rests on the customer, not the refund line, and the scale fix is the clear money
+    win. These ₹ figures cover refunds only; lost repeat orders are not counted, which understates the value of
+    fixing quality.</p>
+
+  <h2>7. Recommendations</h2>
+  <table>
+    <tr><th>What</th><th>Owner</th><th>Expected impact</th><th>How to test</th></tr>
+    <tr><td>Recalibrate scales at S44, S11, S19 this week</td><td>Dark-store operations lead</td><td>Most weight complaints gone; ₹15,937 of refunds per 28 days at 90%; no extra write-off</td><td>Weight complaints per 1,000 for 2 weeks before and after, other 57 stores as control</td></tr>
+    <tr><td>Press-test and weigh check on each store's top 3 SKUs at the 5 picking stores</td><td>Fresh category lead with store managers</td><td>Rate toward the median; loss at fixed stores 3.69% to 3.81%</td><td>A/B by store for 4 weeks (3 pilot, 2 matched controls); log every unit thrown out; stop above 1.33 per complaint prevented</td></tr>
+    <tr><td>Cold-chain audit at S28 and the high-loss stores the chart misses</td><td>Regional operations</td><td>Not sized before the visit</td><td>Loss % and complaint rate for 4 weeks after the fix</td></tr>
+    <tr><td>Run the screen weekly in shadow mode for 2 weeks first</td><td>Store quality lead</td><td>Trust in the flags before they drive visits</td><td>Compare flagged stores with what field teams already know</td></tr>
+  </table>
+
+  <h2 class="page">8. The prototype</h2>
+  <p>One screen, "Fresh complaints by store", for the weekly review. The top row shows the worst 10% of stores, the
+    median store, how many stores are above their limit and the net ₹ of the fixes. A scatter puts every store on
+    complaint rate against inventory loss; a ranked table shows each store's fix; zone and complaint-type filters
+    recompute the control chart in the browser. Three sliders (catch rate, units thrown out per complaint prevented,
+    scale-fix share) recompute refunds saved, extra write-off, net ₹ and the loss guardrail. Selecting a store
+    shows a picker check list built from its own worst SKUs, and "Copy visit list" copies the flagged stores and
+    their fixes for the weekly ops thread.</p>
+  <p>The browser recomputes with the same rules as the Python analysis, and its numbers were checked against the
+    analysis output: they match to the rupee.</p>
+
+  <h2>9. Tests</h2>
+  <p>Nine pytest tests pass. Three scenarios differ from the main data: a healthy network with no problems raises
+    no more than one flag; a 300-orders-a-week store and a 6,000-orders-a-week store at the same 10 per 1,000 are
+    treated differently (small not flagged, big flagged); and a store with extra weight complaints only is sent to
+    "Recalibrate scales". Other tests cover reproducibility, the public-fact shape of the data, every SQL query on
+    Neon, the ₹ arithmetic and its break-even, and the headline numbers.</p>
+
+  <h2>10. How I used AI</h2>
+  <p>Claude (Anthropic) wrote the first drafts of the generator, SQL, analysis, prototype and write-up from my brief
+    and research notes. Every number in this report is read from the analysis output. Corrections made along the way:
+    the first control-chart rule (above the weekly limit in 2 of 4 weeks) caught only 7 of 13 problem stores and was
+    replaced by the 4-week limit, which caught 9 with no false flags; a small-store test that drew complaints at
+    random produced a store at 18 per 1,000 and failed for the wrong reason, so it now uses exact counts; and two
+    queries were rewritten because Postgres does not allow PERCENTILE_CONT as a window function.</p>
+
+  <h2>11. Limitations</h2>
+  <ul>
+    <li>Synthetic data with cleanly planted problems; real stores will be noisier and real numbers will differ.</li>
+    <li>Complaints undercount bad produce, so the real units-per-complaint ratio is likely above 1.</li>
+    <li>The flag uses complaints only; storage problems with normal complaint rates are missed (3 of 4 here).</li>
+    <li>Only refunds are counted as cost, not lost repeat orders.</li>
+    <li>28 days is short; a rollout needs months to see whether flagged stores stay fixed.</li>
+  </ul>
+
+  <p class="note">Not affiliated with or endorsed by Blinkit. No company logos or branding used. Sources are listed
+    in the README.</p>
 </body>
 </html>

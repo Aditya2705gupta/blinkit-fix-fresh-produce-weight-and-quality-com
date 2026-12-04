@@ -1,0 +1,115 @@
+{
+  "stores": 60,
+  "skus": 20,
+  "days": 28,
+  "fresh_orders": 1187069,
+  "complaints": 7743,
+  "network_per_1000": 6.52,
+  "worst_decile_per_1000": 12.66,
+  "median_store_per_1000": 5.63,
+  "rest_per_1000": 5.85,
+  "worst_decile_share_pct": 19.2,
+  "worst_decile_stores": 6,
+  "network_loss_pct": 4.05,
+  "median_loss_pct": 4.03,
+  "refunds_inr": 310855,
+  "reasons": [
+    {
+      "reason": "overripe",
+      "complaints": 5017,
+      "refunds_inr": 203984.0,
+      "share_pct": 64.8,
+      "running_share_pct": 64.8
+    },
+    {
+      "reason": "damaged",
+      "complaints": 1500,
+      "refunds_inr": 65460.0,
+      "share_pct": 19.4,
+      "running_share_pct": 84.2
+    },
+    {
+      "reason": "underweight",
+      "complaints": 1226,
+      "refunds_inr": 41411.0,
+      "share_pct": 15.8,
+      "running_share_pct": 100.0
+    }
+  ],
+  "p_bar_per_1000": 6.52,
+  "flagged": 9,
+  "flagged_planted": 9,
+  "planted": 13,
+  "flagged_false": 0,
+  "right_action": 9,
+  "actions": {
+    "Tighten picking": 5,
+    "Recalibrate scales": 3,
+    "Check storage": 1
+  },
+  "alerts": 60,
+  "truth_pairs": 112,
+  "model_hits": 55,
+  "baseline_hits": 57,
+  "weight_truth_pairs": 42,
+  "model_weight_hits": 26,
+  "baseline_weight_hits": 22,
+  "tradeoff_defaults": {
+    "catch": 0.6,
+    "reject_per_prevented": 1.0,
+    "scale_fix": 0.9
+  },
+  "tradeoff": {
+    "refunds_saved_inr": 40340,
+    "extra_writeoff_inr": 18302,
+    "net_inr": 22038,
+    "picking_net_inr": 6101,
+    "scale_saved_inr": 15937,
+    "complaints_prevented": 1086,
+    "rate_before": 11.71,
+    "rate_after": 5.16,
+    "loss_pct_before": 3.69,
+    "loss_pct_after": 3.81,
+    "break_even_rejects": 1.33
+  },
+  "tradeoff_strict": {
+    "refunds_saved_inr": 40340,
+    "extra_writeoff_inr": 36605,
+    "net_inr": 3736,
+    "picking_net_inr": -12202,
+    "scale_saved_inr": 15937,
+    "complaints_prevented": 1086,
+    "rate_before": 11.71,
+    "rate_after": 5.16,
+    "loss_pct_before": 3.69,
+    "loss_pct_after": 3.93,
+    "break_even_rejects": 1.33
+  },
+  "underweight_top": [
+    {
+      "name": "Tomato",
+      "pack_g": 500.0,
+      "underweight_complaints": 169,
+      "avg_reported_g": 408.0,
+      "avg_shortfall_pct": 18.4,
+      "stores": 43
+    },
+    {
+      "name": "Onion",
+      "pack_g": 1000.0,
+      "underweight_complaints": 162,
+      "avg_reported_g": 830.0,
+      "avg_shortfall_pct": 17.0,
+      "stores": 44
+    },
+    {
+      "name": "Coriander",
+      "pack_g": 100.0,
+      "underweight_complaints": 128,
+      "avg_reported_g": 83.0,
+      "avg_shortfall_pct": 17.1,
+      "stores": 47
+    }
+  ],
+  "scale_stores_underweight_share_pct": 42.7
+}

@@ -1,0 +1,13 @@
+{
+  "title": "Find the dark stores sending out underweight and overripe produce, and the right fix for each",
+  "summary": "Fresh quality and weight shortfalls are a recurring Blinkit complaint, and perishables drive most of its inventory loss. On synthetic data for 60 Delhi NCR dark stores, a control chart flags 9 stores, each matched to a fix, and the worst 10% of stores run at 12.66 complaints per 1,000 fresh orders against 5.63 for the median store.",
+  "pitch": "I built a store-level view of fresh-produce complaints for Blinkit: it flags the stores sending out underweight or overripe produce, names the fix for each, and prices the extra inventory loss before anyone changes picking rules.",
+  "headlineMetric": "Worst 10% of stores: 12.66 fresh complaints per 1,000 fresh orders vs 5.63 for the median store",
+  "skills": ["SQL", "Python", "Statistical process control", "Machine learning (Isolation Forest)", "Tableau", "Business analysis", "Prototyping"],
+  "intro": {
+    "problem": "Customers get underweight or overripe produce, and a city-wide complaint rate hides which dark stores cause it.",
+    "evidence": "About 5 of 45 public reviews read describe fresh quality or weight problems, such as 500 g orders arriving at 350 to 370 g, and Blinkit reports inventory loss of 1.8% of order value, mostly perishables.",
+    "solution": "Ranks 60 stores (synthetic data) by fresh complaints per 1,000 orders against their inventory loss, flags the outliers with a control chart, names a fix for each, and prices the extra write-off.",
+    "tryFirst": "Move 'Units thrown out per complaint prevented' from 1.0 to 2.0 and watch the net turn thin."
+  }
+}

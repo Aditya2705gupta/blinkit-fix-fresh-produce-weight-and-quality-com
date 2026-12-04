@@ -1,0 +1,21 @@
+sku_id,name,category,pack_g,price_inr,cost_inr,shelf_life_days,weighed_in_store
+F01,Tomato,Vegetable,500,32,24.0,3,1
+F02,Onion,Vegetable,1000,45,33.75,14,1
+F03,Potato,Vegetable,1000,38,28.5,14,1
+F04,Coriander,Vegetable,100,15,11.25,2,1
+F05,Green chilli,Vegetable,100,12,9.0,4,1
+F06,Lemon 4 pcs,Vegetable,,25,18.75,7,0
+F07,Cucumber,Vegetable,500,28,21.0,4,1
+F08,Capsicum,Vegetable,250,30,22.5,4,1
+F09,Carrot,Vegetable,500,35,26.25,7,1
+F10,Ginger,Vegetable,100,18,13.5,10,1
+F11,Garlic,Vegetable,100,30,22.5,14,1
+F12,Spinach,Vegetable,250,22,16.5,2,1
+F13,Lady finger,Vegetable,250,28,21.0,3,1
+F14,Cauliflower 1 pc,Vegetable,,40,30.0,4,0
+F15,Banana 6 pcs,Fruit,,48,36.0,3,0
+F16,Apple 4 pcs,Fruit,,160,120.0,10,0
+F17,Pomegranate 2 pcs,Fruit,,140,105.0,10,0
+F18,Papaya 1 pc,Fruit,,60,45.0,3,0
+F19,Orange,Fruit,1000,110,82.5,7,1
+F20,Grapes,Fruit,500,90,67.5,3,1

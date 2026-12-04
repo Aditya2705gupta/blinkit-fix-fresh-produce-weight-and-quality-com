@@ -4,50 +4,280 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
-  <title>Fix fresh-produce weight and quality complaints store by store</title>
+  <title>Fresh complaints by store</title>
   <style>
-    :root { --page: #f0f2f5; --panel: #fff; --text: #1c1e21; --text-2: #65676b; --line: #e4e6eb; --blue: #0866ff; }
+    :root {
+      --page: #f6f6f4; --panel: #fff; --text: #1d1f21; --text-2: #5c6166; --line: #e2e2de;
+      --accent: #1f6f50; --amber: #a35a00; --red: #b3261e; --blue: #1a5fb4; --grey: #8d9399;
+    }
     * { box-sizing: border-box; }
-    body { font: 15px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; color: var(--text); background: var(--page); }
-    header, main, footer { max-width: 960px; margin: 0 auto; padding: 0 20px; }
-    header { display: flex; align-items: center; gap: 12px; padding-top: 24px; }
-    h1 { font-size: 22px; margin: 0; flex: 1; }
-    .panel { background: var(--panel); border-radius: 8px; box-shadow: 0 1px 2px rgba(0,0,0,.12); padding: 20px; margin: 16px 0; }
-    .btn { border: 0; border-radius: 6px; padding: 8px 12px; font: 600 14px system-ui, sans-serif; background: var(--line); cursor: pointer; }
-    .btn-blue { background: var(--blue); color: #fff; }
-    footer { color: var(--text-2); font-size: 13px; padding-bottom: 32px; }
-    dialog { border: 0; border-radius: 10px; padding: 24px; max-width: 440px; box-shadow: 0 8px 30px rgba(0,0,0,.2); }
-    dialog dt { font-weight: 600; margin-top: 10px; } dialog dd { margin: 2px 0 0; color: var(--text-2); }
+    body { font: 15px/1.45 "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; margin: 0; color: var(--text); background: var(--page); }
+    .num { font-variant-numeric: tabular-nums; }
+    header, main, footer { max-width: 1180px; margin: 0 auto; padding: 0 16px; }
+    header { display: flex; align-items: flex-start; gap: 12px; padding-top: 20px; }
+    header div { flex: 1; }
+    h1 { font-size: 21px; margin: 0; }
+    h2 { font-size: 15px; margin: 0 0 10px; }
+    .sub { color: var(--text-2); margin: 2px 0 0; font-size: 14px; }
+    .btn { border: 1px solid var(--line); border-radius: 6px; padding: 7px 12px; font: 600 14px inherit; font-family: inherit; background: var(--panel); color: var(--text); cursor: pointer; }
+    .btn-accent { background: var(--accent); border-color: var(--accent); color: #fff; width: 100%; padding: 9px 12px; }
     :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+    .kpis { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--line); background: var(--panel); margin: 16px 0; }
+    .kpi { padding: 12px 14px; border-left: 1px solid var(--line); }
+    .kpi:first-child { border-left: 0; }
+    .kpi b { display: block; font-size: 24px; font-weight: 650; }
+    .kpi span { color: var(--text-2); font-size: 13px; }
+
+    .filters { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 12px; }
+    .filters label, .inputs label { display: grid; gap: 4px; font-size: 13px; color: var(--text-2); }
+    select { font: inherit; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--text); min-width: 180px; }
+
+    .grid { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 16px; align-items: start; }
+    section.box { background: var(--panel); border: 1px solid var(--line); padding: 14px; margin-bottom: 16px; }
+    svg { display: block; width: 100%; height: auto; }
+    svg text { font: 11px "Segoe UI", system-ui, sans-serif; fill: var(--text-2); }
+    .dot { cursor: pointer; stroke: #fff; stroke-width: 1; }
+    .dot.sel { stroke: var(--text); stroke-width: 2; }
+    .legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; color: var(--text-2); margin-top: 6px; }
+    .legend i, .badge i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; }
+
+    .scroll { overflow-x: auto; }
+    table { border-collapse: collapse; width: 100%; font-size: 14px; }
+    th, td { padding: 7px 8px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
+    th { font-size: 13px; font-weight: 600; color: var(--text-2); }
+    td.r, th.r { text-align: right; }
+    tr.sel td { background: #eef3f0; }
+    td button { border: 0; background: none; font: inherit; font-weight: 600; color: var(--text); padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+    .meter { display: inline-block; width: 70px; height: 6px; background: var(--line); vertical-align: middle; margin-left: 8px; }
+    .meter span { display: block; height: 100%; background: var(--text-2); }
+    .badge { font-size: 13px; }
+
+    .inputs { display: grid; gap: 12px; margin-bottom: 14px; }
+    .inputs .row { display: flex; justify-content: space-between; gap: 10px; color: var(--text); font-size: 14px; }
+    input[type=range] { width: 100%; accent-color: var(--accent); }
+    dl.out { display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; margin: 0 0 14px; font-size: 14px; }
+    dl.out dt { color: var(--text-2); }
+    dl.out dd { margin: 0; text-align: right; font-weight: 600; }
+    .neg { color: var(--red); }
+    .warn { color: var(--amber); }
+    ol.check { margin: 0; padding-left: 20px; }
+    ol.check li { margin-bottom: 6px; }
+    .muted { color: var(--text-2); font-size: 13px; }
+    #copied { min-height: 18px; margin: 6px 0 0; }
+
+    footer { color: var(--text-2); font-size: 13px; padding-bottom: 28px; }
+    dialog { border: 1px solid var(--line); border-radius: 8px; padding: 22px; max-width: 460px; }
+    dialog dt { font-weight: 600; margin-top: 10px; } dialog dd { margin: 2px 0 0; color: var(--text-2); }
+
+    @media (max-width: 860px) {
+      .grid { grid-template-columns: minmax(0, 1fr); }
+      .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .kpi:nth-child(3) { border-left: 0; }
+      .kpi:nth-child(n+3) { border-top: 1px solid var(--line); }
+    }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
   </style>
 </head>
 <body>
   <header>
-    <h1>Fix fresh-produce weight and quality complaints store by store</h1>
+    <div>
+      <h1>Fresh complaints by store</h1>
+      <p class="sub">60 dark stores in Delhi NCR, top 20 fresh SKUs, 5 Oct to 1 Nov 2026. Synthetic data.</p>
+    </div>
     <button class="btn" id="about">About</button>
   </header>
+
   <main>
-    <section class="panel" id="app">
-      <!-- The prototype: one screen, real inputs that recompute results from the data in this folder. -->
-    </section>
+    <div class="kpis num" aria-live="polite">
+      <div class="kpi"><b id="k-worst">-</b><span>per 1,000 fresh orders, worst 10% of stores</span></div>
+      <div class="kpi"><b id="k-median">-</b><span>per 1,000 fresh orders, median store</span></div>
+      <div class="kpi"><b id="k-flagged">-</b><span>stores above their control limit</span></div>
+      <div class="kpi"><b id="k-net">-</b><span>net over 4 weeks if the fixes run</span></div>
+    </div>
+
+    <div class="filters">
+      <label>Zone
+        <select id="zone"><option value="">All zones</option></select>
+      </label>
+      <label>Complaint type
+        <select id="reason">
+          <option value="all">All fresh complaints</option>
+          <option value="quality">Overripe or damaged</option>
+          <option value="underweight">Underweight</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="grid">
+      <div>
+        <section class="box">
+          <h2>Complaint rate against inventory loss</h2>
+          <svg id="chart" viewBox="0 0 640 300" role="img" aria-label="Scatter of stores: complaint rate against inventory loss"></svg>
+          <div class="legend" id="legend"></div>
+        </section>
+        <section class="box">
+          <h2>Stores ranked by complaint rate</h2>
+          <div class="scroll">
+            <table class="num">
+              <thead><tr><th>#</th><th>Store</th><th>Zone</th><th class="r">Per 1,000</th><th class="r">Loss %</th><th class="r">Weeks over limit</th><th>Fix</th></tr></thead>
+              <tbody id="rows"></tbody>
+            </table>
+          </div>
+          <button class="btn" id="more" style="margin-top:10px"></button>
+        </section>
+      </div>
+
+      <div>
+        <section class="box">
+          <h2>Cost of the fixes</h2>
+          <div class="inputs">
+            <label><span class="row">Bad units caught at picking <output id="o-catch" class="num"></output></span>
+              <input type="range" id="catch" min="0" max="100" step="5"></label>
+            <label><span class="row">Units thrown out per complaint prevented <output id="o-reject" class="num"></output></span>
+              <input type="range" id="reject" min="1" max="3" step="0.1"></label>
+            <label><span class="row">Weight complaints removed by a scale fix <output id="o-scale" class="num"></output></span>
+              <input type="range" id="scale" min="0" max="100" step="5"></label>
+          </div>
+          <dl class="out num">
+            <dt>Refunds saved</dt><dd id="o-saved"></dd>
+            <dt>Extra write-off</dt><dd id="o-extra"></dd>
+            <dt>Net</dt><dd id="o-net"></dd>
+            <dt>Complaints per 1,000, fixed stores</dt><dd id="o-rate"></dd>
+            <dt>Inventory loss, fixed stores</dt><dd id="o-loss"></dd>
+          </dl>
+          <button class="btn btn-accent" id="copy">Copy visit list</button>
+          <p class="muted" id="copied" aria-live="polite"></p>
+        </section>
+        <section class="box">
+          <h2 id="check-title">Picker check</h2>
+          <ol class="check" id="check"></ol>
+        </section>
+      </div>
+    </div>
   </main>
   <footer>Independent prototype built for Blinkit by Aditya Gupta. Not affiliated with Blinkit. Synthetic data.</footer>
 
   <dialog id="intro" aria-labelledby="intro-title">
-    <h2 id="intro-title" style="margin:0 0 4px;font-size:18px">Fix fresh-produce weight and quality complaints store by store</h2>
+    <h2 id="intro-title" style="margin:0 0 4px;font-size:18px">Fresh complaints by store</h2>
     <dl id="intro-body"></dl>
-    <form method="dialog" style="margin-top:16px"><button class="btn btn-blue">Try it</button></form>
+    <form method="dialog" style="margin-top:16px"><button class="btn">Close</button></form>
   </dialog>
+
+  <script src="data.js"></script>
+  <script src="plan.js"></script>
   <script>
+    const D = window.DATA;
+    const COLOURS = { "Recalibrate scales": "var(--blue)", "Tighten picking": "var(--amber)", "Check storage": "var(--red)", "No action": "var(--grey)" };
+    const $ = (id) => document.getElementById(id);
+    const inr = (x) => (x < 0 ? "-₹" : "₹") + Math.round(Math.abs(x)).toLocaleString("en-IN");
+    const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+    let selected = null, rows = [], showAll = false;
+
+    [...new Set(D.stores.map((s) => s.zone))].sort().forEach((z) => $("zone").add(new Option(z, z)));
+    $("catch").value = D.defaults.catch * 100;
+    $("reject").value = D.defaults.reject_per_prevented;
+    $("scale").value = D.defaults.scale_fix * 100;
+    $("legend").innerHTML = Object.entries(COLOURS).map(([a, c]) => `<span><i style="background:${c}"></i>${a}</span>`).join("");
+
+    function render() {
+      const all = flagStores(D.stores, $("reason").value, D.medianLoss);
+      const zone = $("zone").value;
+      rows = all.filter((s) => !zone || s.zone === zone).sort((a, b) => b.rate - a.rate);
+      if (!rows.some((s) => s.store_id === selected)) selected = rows[0].store_id;
+      const flagged = rows.filter((s) => s.flagged);
+
+      $("k-worst").textContent = worstDecile(rows).toFixed(1);
+      $("k-median").textContent = median(rows.map((s) => s.rate)).toFixed(1);
+      $("k-flagged").textContent = `${flagged.length} of ${rows.length}`;
+
+      const t = tradeoff(flagged, { catchRate: $("catch").value / 100, rejectPerPrevented: +$("reject").value, scaleFix: $("scale").value / 100 }, D.costRatio);
+      $("o-catch").textContent = $("catch").value + "%";
+      $("o-reject").textContent = (+$("reject").value).toFixed(1);
+      $("o-scale").textContent = $("scale").value + "%";
+      $("o-saved").textContent = inr(t.saved);
+      $("o-extra").textContent = inr(t.extra);
+      $("o-net").textContent = inr(t.net);
+      $("o-net").className = t.net < 0 ? "neg" : "";
+      $("k-net").textContent = inr(t.net);
+      $("o-rate").textContent = t.stores ? `${t.rateBefore.toFixed(1)} to ${t.rateAfter.toFixed(1)}` : "No stores to fix";
+      $("o-loss").textContent = t.stores ? `${t.lossBefore.toFixed(2)}% to ${t.lossAfter.toFixed(2)}%` : "-";
+      $("o-loss").className = t.lossAfter - t.lossBefore > 0.25 ? "warn" : "";
+
+      drawChart();
+      const shown = showAll ? rows.length : Math.min(rows.length, Math.max(flagged.length + 3, 8));
+      $("more").textContent = showAll ? "Show fewer stores" : `Show all ${rows.length} stores`;
+      $("more").hidden = shown === rows.length && !showAll;
+      $("rows").innerHTML = rows.slice(0, shown).map((s, i) => `
+        <tr class="${s.store_id === selected ? "sel" : ""}">
+          <td>${i + 1}</td>
+          <td><button data-store="${s.store_id}" aria-pressed="${s.store_id === selected}">${s.store_id}</button></td>
+          <td>${esc(s.zone)}</td>
+          <td class="r">${s.rate.toFixed(1)}<span class="meter"><span style="width:${Math.min(100, s.rate / rows[0].rate * 100)}%"></span></span></td>
+          <td class="r">${s.loss_pct.toFixed(1)}</td>
+          <td class="r">${s.weeks_above} of 4</td>
+          <td class="badge"><i style="background:${COLOURS[s.action]}"></i>${s.action}</td>
+        </tr>`).join("");
+      drawCheck();
+    }
+
+    function drawChart() {
+      const W = Math.round($("chart").getBoundingClientRect().width) || 640, H = W < 500 ? 240 : 300, L = 36, B = 36, T = 10, R = 28;
+      $("chart").setAttribute("viewBox", `0 0 ${W} ${H}`);
+      const xs = rows.map((s) => s.loss_pct), ys = rows.map((s) => s.rate);
+      const x0 = Math.floor(Math.min(...xs) * 2) / 2, x1 = Math.ceil(Math.max(...xs) * 2) / 2;
+      const y1 = Math.ceil(Math.max(...ys, 1) / 4) * 4;
+      const sx = (v) => L + ((v - x0) / (x1 - x0 || 1)) * (W - L - R);
+      const sy = (v) => H - B - (v / y1) * (H - B - T);
+      let g = "";
+      for (let v = 0; v <= y1; v += y1 / 4) g += `<line x1="${L}" x2="${W - R}" y1="${sy(v)}" y2="${sy(v)}" stroke="#ececea"/><text x="${L - 6}" y="${sy(v) + 4}" text-anchor="end">${v.toFixed(0)}</text>`;
+      for (let v = x0; v <= x1 + 1e-9; v += 0.5) g += `<text x="${sx(v)}" y="${H - B + 16}" text-anchor="middle">${v.toFixed(1)}%</text>`;
+      g += `<line x1="${sx(D.medianLoss)}" x2="${sx(D.medianLoss)}" y1="${T}" y2="${H - B}" stroke="#c9c9c4" stroke-dasharray="3 3"/>`;
+      g += `<text x="${W - R}" y="${H - 4}" text-anchor="end">Inventory loss, % of fresh sales</text>`;
+      g += `<text x="${L}" y="${T + 2}" dx="6">Complaints per 1,000 fresh orders</text>`;
+      g += [...rows].sort((a, b) => (a.store_id === selected) - (b.store_id === selected)).map((s) =>
+        `<circle class="dot ${s.store_id === selected ? "sel" : ""}" data-store="${s.store_id}" cx="${sx(s.loss_pct)}" cy="${sy(s.rate)}" r="${s.flagged ? 6 : 4.5}" fill="${COLOURS[s.action]}"><title>${s.store_id}: ${s.rate.toFixed(1)} per 1,000, loss ${s.loss_pct.toFixed(1)}%</title></circle>` +
+        (s.flagged ? `<text x="${sx(s.loss_pct) + 8}" y="${sy(s.rate) + 4}">${s.store_id}</text>` : "")).join("");
+      $("chart").innerHTML = g;
+    }
+
+    const CHECK = {
+      underweight: (n) => `Weigh every ${n} pack before bagging; reject anything under ${Math.round((D.packs[n] || 0) * 0.98)} g.`,
+      overripe: (n) => `Press-test ${n}; set aside soft, bruised or browning units.`,
+      damaged: (n) => `Check ${n} for crushed or torn packs, and bag it on top.`,
+    };
+    function drawCheck() {
+      const s = rows.find((r) => r.store_id === selected);
+      $("check-title").textContent = `Picker check for ${s.store_id}`;
+      $("check").innerHTML = (D.worst[s.store_id] || []).map((w) =>
+        `<li>${esc(CHECK[w.reason](w.name))} <span class="muted">${w.complaints} ${w.reason} complaints</span></li>`).join("");
+    }
+
+    document.addEventListener("click", (e) => {
+      const id = e.target.closest("[data-store]")?.dataset.store;
+      if (id) { selected = id; render(); }
+    });
+    ["zone", "reason", "catch", "reject", "scale"].forEach((id) => $(id).addEventListener("input", render));
+    $("more").onclick = () => { showAll = !showAll; render(); };
+    addEventListener("resize", drawChart);
+
+    $("copy").onclick = async () => {
+      const list = rows.filter((s) => s.flagged).map((s) => `${s.store_id} (${s.zone}): ${s.action}, ${s.rate.toFixed(1)} complaints per 1,000 fresh orders`).join("\n");
+      try { await navigator.clipboard.writeText(list || "No stores above their limit."); $("copied").textContent = "Visit list copied."; }
+      catch { $("copied").textContent = "Could not copy. Allow clipboard access and try again."; }
+    };
+
+    render();
+
     // Intro dialog from project.json (copied next to this page by check.sh); shown once per browser.
-    const intro = document.getElementById("intro");
+    const intro = $("intro");
     fetch("project.json").then((r) => r.json()).then(({ intro: i }) => {
-      const rows = [["The problem", i.problem], ["Evidence", i.evidence], ["What this does", i.solution], ["Try first", i.tryFirst]];
-      document.getElementById("intro-body").innerHTML = rows.map(([k, v]) => `<dt>${k}</dt><dd></dd>`).join("");
-      document.querySelectorAll("#intro-body dd").forEach((dd, n) => (dd.textContent = rows[n][1]));
+      const items = [["The problem", i.problem], ["Evidence", i.evidence], ["What this does", i.solution], ["Try first", i.tryFirst]];
+      $("intro-body").innerHTML = items.map(([k]) => `<dt>${k}</dt><dd></dd>`).join("");
+      document.querySelectorAll("#intro-body dd").forEach((dd, n) => (dd.textContent = items[n][1]));
       if (!localStorage.getItem("introSeen")) { intro.showModal(); localStorage.setItem("introSeen", "1"); }
     }).catch(() => {});
-    document.getElementById("about").onclick = () => intro.showModal();
+    $("about").onclick = () => intro.showModal();
   </script>
 </body>
 </html>
