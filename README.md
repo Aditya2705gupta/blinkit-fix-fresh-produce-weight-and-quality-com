@@ -3,7 +3,7 @@
 An independent project on **Blinkit**, built with public information by Aditya Gupta, B.Tech, NSUT.
 It is not affiliated with or endorsed by Blinkit.
 
-**Live prototype:** {{LIVE_URL}}  ·  **Report:** [report/report.pdf](report/report.pdf)
+**Live prototype:** https://blinkit-fix-fresh-produce-weight-an.vercel.app  ·  **Report:** [report/report.pdf](report/report.pdf)
 
 > Synthetic data, generated to match public facts. Findings are illustrative, not the company's real numbers.
 
