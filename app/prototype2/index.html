@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Which dark stores send out bad produce</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --page: #ffffff; --band: #f3f5f1; --ink: #18201b; --ink-2: #5d665f; --line: #e2e6df;
+      --healthy: #c9d1c6;
+      --scales: #2b59c3; --picking: #cf8a00; --storage: #c8402b;
+      --font: "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--page); color: var(--ink); font: 400 16px/1.55 var(--font); font-optical-sizing: auto; }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+    .num { font-variant-numeric: tabular-nums; }
+    a { color: inherit; text-underline-offset: 3px; }
+    :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 4px; }
+    button { font: inherit; color: inherit; }
+
+    /* Top line */
+    .top { display: flex; align-items: center; gap: 20px; padding-block: 20px; font-size: 14px; color: var(--ink-2); }
+    .top span { flex: 1; }
+    .top a, .top button { background: none; border: 0; padding: 0; cursor: pointer; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+
+    /* Headline */
+    .hero { padding-block: 40px 36px; }
+    h1 { font-size: clamp(34px, 5.2vw, 56px); line-height: 1.04; font-weight: 750; letter-spacing: -0.025em; margin: 0; max-width: 17ch; }
+    .lede { font-size: clamp(18px, 2vw, 21px); line-height: 1.45; color: var(--ink-2); margin: 20px 0 0; max-width: 56ch; }
+    .lede b { color: var(--ink); font-weight: 650; }
+
+    /* The shelf: every store, fewest to most complaints */
+    .shelf-band { background: var(--band); padding: 32px 0 28px; }
+    .shelf-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 24px; margin-bottom: 20px; }
+    h2 { font-size: 22px; line-height: 1.2; font-weight: 700; letter-spacing: -0.01em; margin: 0; }
+    .hint { font-size: 14px; color: var(--ink-2); margin: 4px 0 0; }
+    .seg { display: inline-flex; background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
+    .seg button { border: 0; background: none; border-radius: 999px; padding: 6px 14px; font-size: 14px; cursor: pointer; color: var(--ink-2); }
+    .seg button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+    .shelf { position: relative; height: 200px; display: flex; align-items: flex-end; gap: 2px; border-bottom: 2px solid var(--ink); }
+    .bar { flex: 1 1 0; min-width: 0; border: 0; padding: 0; border-radius: 3px 3px 0 0; background: var(--healthy); cursor: pointer; position: relative; transition: filter .15s; }
+    .bar:hover { filter: brightness(0.92); }
+    .bar[aria-pressed="true"] { outline: 2px solid var(--ink); outline-offset: 1px; }
+    .bar[aria-pressed="true"]::after { content: attr(data-id); position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); font-size: 13px; font-weight: 700; white-space: nowrap; }
+    .median { position: absolute; left: 0; right: 0; border-top: 1.5px dashed var(--ink-2); pointer-events: none; }
+    .median span { position: absolute; left: 0; bottom: 4px; font-size: 13px; color: var(--ink-2); background: var(--band); padding-right: 6px; }
+    .axis { display: flex; justify-content: space-between; font-size: 13px; color: var(--ink-2); margin-top: 8px; }
+    .fixes { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 18px; font-size: 15px; }
+    .fixes i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 7px; vertical-align: -1px; }
+
+    /* Store card */
+    .store { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 40px; padding-block: 40px; border-bottom: 1px solid var(--line); }
+    .store-id { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .switch { font-size: 14px; color: var(--ink-2); display: flex; align-items: center; gap: 8px; }
+    .store-id h2 { font-size: 30px; }
+    .store-id select { font: inherit; font-size: 14px; border: 1px solid var(--line); border-radius: 8px; padding: 5px 8px; background: #fff; color: var(--ink); }
+    .zone { color: var(--ink-2); margin: 2px 0 18px; }
+    .big { font-size: 44px; line-height: 1; font-weight: 750; letter-spacing: -0.02em; }
+    .big small { font-size: 16px; font-weight: 400; color: var(--ink-2); letter-spacing: 0; margin-left: 6px; }
+    .times { margin: 10px 0 18px; font-size: 17px; }
+    .weeks { display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--ink-2); }
+    .weeks i { width: 16px; height: 16px; border-radius: 4px; background: var(--line); }
+    .weeks i.on { background: var(--ink); }
+    .weeks span { margin-left: 6px; }
+    .tag { display: inline-block; margin-top: 18px; padding: 6px 12px; border-radius: 999px; color: #fff; font-size: 14px; font-weight: 600; }
+    .tag.none { background: var(--band); color: var(--ink-2); }
+    .steps h3 { font-size: 15px; font-weight: 600; color: var(--ink-2); margin: 6px 0 14px; }
+    .steps ol { list-style: none; margin: 0; padding: 0; counter-reset: s; }
+    .steps li { counter-increment: s; display: grid; grid-template-columns: 32px 1fr; gap: 12px; padding: 14px 0; border-top: 1px solid var(--line); }
+    .steps li::before { content: counter(s); width: 28px; height: 28px; border-radius: 50%; background: var(--band); display: grid; place-items: center; font-size: 14px; font-weight: 700; }
+    .steps li small { display: block; color: var(--ink-2); font-size: 14px; margin-top: 2px; }
+    .calm { font-size: 17px; color: var(--ink-2); margin: 6px 0 0; }
+
+    /* Worth it? */
+    .worth { padding-block: 40px 48px; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 40px; align-items: start; }
+    .net { font-size: clamp(44px, 6vw, 64px); line-height: 1; font-weight: 750; letter-spacing: -0.025em; margin: 14px 0 6px; }
+    .net.neg { color: var(--storage); }
+    .sub { color: var(--ink-2); margin: 0; }
+    .compare { display: grid; gap: 12px; margin: 22px 0; }
+    .compare div { display: grid; grid-template-columns: 200px 1fr auto; align-items: center; gap: 12px; font-size: 15px; }
+    .compare b { height: 14px; border-radius: 3px; display: block; }
+    .slider label { display: flex; justify-content: space-between; gap: 12px; font-size: 15px; margin-bottom: 8px; }
+    .slider output { font-weight: 700; }
+    input[type=range] { width: 100%; accent-color: var(--ink); }
+    .breakeven { margin: 14px 0 0; font-size: 15px; padding: 12px 14px; background: var(--band); border-radius: 8px; }
+    details { margin-top: 20px; font-size: 15px; }
+    summary { cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+    details .slider { margin-top: 16px; }
+
+    footer { background: var(--band); padding: 28px 0 36px; font-size: 14px; color: var(--ink-2); }
+    footer p { margin: 0 0 6px; max-width: 78ch; }
+    footer strong { color: var(--ink); font-weight: 600; }
+
+    dialog { border: 0; border-radius: 12px; padding: 28px; width: min(480px, calc(100vw - 32px)); box-shadow: 0 10px 40px rgba(24,32,27,.22); color: var(--ink); font-family: var(--font); }
+    dialog::backdrop { background: rgba(24,32,27,.35); }
+    dialog h2 { margin-bottom: 8px; }
+    dialog dt { font-weight: 650; margin-top: 14px; } dialog dd { margin: 2px 0 0; color: var(--ink-2); }
+    dialog form button { margin-top: 20px; background: var(--ink); color: #fff; border: 0; border-radius: 8px; padding: 9px 16px; cursor: pointer; font-weight: 600; }
+
+    @media (max-width: 760px) {
+      .wrap { padding-inline: 18px; }
+      .top { flex-wrap: wrap; gap: 6px 18px; }
+      .top span { flex-basis: 100%; }
+      .seg { width: 100%; }
+      .seg button { flex: 1; padding: 6px 8px; font-size: 13px; white-space: nowrap; }
+      .hero { padding-block: 24px 28px; }
+      .shelf { height: 150px; gap: 1px; }
+      .store, .worth { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+      .compare div { grid-template-columns: 1fr auto; }
+      .compare div b { grid-column: 1 / -1; order: 3; }
+    }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  </style>
+</head>
+<body>
+  <div class="wrap top">
+    <span>A prototype for Blinkit by Aditya Gupta</span>
+    <button id="about">About</button>
+    <a href="https://github.com/Aditya2705gupta/blinkit-fix-fresh-produce-weight-and-quality-com">Code</a>
+    <a href="https://github.com/Aditya2705gupta/blinkit-fix-fresh-produce-weight-and-quality-com/blob/main/report/report.pdf">Report</a>
+  </div>
+
+  <header class="wrap hero">
+    <h1 id="headline">A few dark stores send out most of the bad produce.</h1>
+    <p class="lede" id="lede"></p>
+  </header>
+
+  <section class="shelf-band" aria-labelledby="shelf-title">
+    <div class="wrap">
+      <div class="shelf-head">
+        <div>
+          <h2 id="shelf-title">All <span id="n-stores"></span> stores, from fewest to most complaints</h2>
+          <p class="hint">Each bar is a store. Click one to see what its pickers should change.</p>
+        </div>
+        <div class="seg" role="group" aria-label="Complaint type">
+          <button data-reason="all" aria-pressed="true">All</button>
+          <button data-reason="underweight" aria-pressed="false">Underweight</button>
+          <button data-reason="quality" aria-pressed="false">Overripe or damaged</button>
+        </div>
+      </div>
+      <div class="shelf" id="shelf"><div class="median" id="median"><span id="median-label"></span></div></div>
+      <div class="axis"><span>Fewest complaints</span><span>Most complaints</span></div>
+      <div class="fixes" id="fixes"></div>
+    </div>
+  </section>
+
+  <section class="wrap store" aria-live="polite">
+    <div>
+      <div class="store-id">
+        <h2 id="s-id"></h2>
+        <label class="switch">Switch store <select id="pick"></select></label>
+      </div>
+      <p class="zone" id="s-zone"></p>
+      <div class="big num" id="s-rate"></div>
+      <p class="times" id="s-times"></p>
+      <div class="weeks" id="s-weeks"></div>
+      <span class="tag" id="s-fix"></span>
+    </div>
+    <div class="steps">
+      <h3 id="steps-title">What the pickers at this store should change</h3>
+      <ol id="steps"></ol>
+    </div>
+  </section>
+
+  <section class="wrap worth" aria-labelledby="worth-title">
+    <div>
+      <h2 id="worth-title">Is fixing them worth it?</h2>
+      <div class="net num" id="net"></div>
+      <p class="sub" id="net-sub"></p>
+    </div>
+    <div>
+      <div class="compare num" id="compare"></div>
+      <div class="slider">
+        <label for="reject">Units thrown away for each complaint prevented <output id="o-reject" class="num"></output></label>
+        <input type="range" id="reject" min="1" max="3" step="0.1">
+      </div>
+      <p class="breakeven" id="breakeven"></p>
+      <details>
+        <summary>Adjust the other two assumptions</summary>
+        <div class="slider">
+          <label for="catch">Bad units caught at picking <output id="o-catch" class="num"></output></label>
+          <input type="range" id="catch" min="0" max="100" step="5">
+        </div>
+        <div class="slider">
+          <label for="scale">Weight complaints removed by recalibrating <output id="o-scale" class="num"></output></label>
+          <input type="range" id="scale" min="0" max="100" step="5">
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <footer>
+    <div class="wrap">
+      <p><strong>How it was built:</strong> SQL on Postgres, Python, a control chart per store, and an outlier model that
+        did not beat a simple ranking (so the ranking is what this uses). Tableau spec in the repo.</p>
+      <p>Synthetic data for 60 Delhi NCR dark stores, 5 Oct to 1 Nov 2026, shaped to public facts.
+        Independent prototype, not affiliated with Blinkit.</p>
+    </div>
+  </footer>
+
+  <dialog id="intro" aria-labelledby="intro-title">
+    <h2 id="intro-title">About this prototype</h2>
+    <dl id="intro-body"></dl>
+    <form method="dialog"><button>Close</button></form>
+  </dialog>
+
+  <script src="../data.js"></script>
+  <script src="../plan.js"></script>
+  <script>
+    const D = window.DATA;
+    const FIX = {
+      "Recalibrate scales": { colour: "var(--scales)", label: "Recalibrate the scales" },
+      "Tighten picking": { colour: "var(--picking)", label: "Tighten picking checks" },
+      "Check storage": { colour: "var(--storage)", label: "Check cold storage" },
+    };
+    const $ = (id) => document.getElementById(id);
+    const inr = (x) => (x < 0 ? "-₹" : "₹") + Math.round(Math.abs(x)).toLocaleString("en-IN");
+    const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+    const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+    let reason = "all", rows = [], selected = null;
+
+    $("reject").value = D.defaults.reject_per_prevented;
+    $("catch").value = D.defaults.catch * 100;
+    $("scale").value = D.defaults.scale_fix * 100;
+
+    function render() {
+      rows = flagStores(D.stores, reason, D.medianLoss).sort((a, b) => a.rate - b.rate);
+      const flagged = rows.filter((s) => s.flagged);
+      const med = median(rows.map((s) => s.rate));
+      if (!rows.some((s) => s.store_id === selected)) selected = rows[rows.length - 1].store_id;
+      const t = tradeoff(flagged, { catchRate: $("catch").value / 100, rejectPerPrevented: +$("reject").value, scaleFix: $("scale").value / 100 }, D.costRatio);
+
+      // Headline and lede
+      $("headline").textContent = `${flagged.length} of ${rows.length} dark stores send out most of the bad produce.`;
+      $("lede").innerHTML = `Each needs a different fix. Doing all three cuts their complaints from <b>${t.rateBefore.toFixed(1)}</b>
+        to <b>${t.rateAfter.toFixed(1)}</b> per 1,000 orders and saves <b>${inr(t.net)}</b> every 4 weeks, net of the extra produce thrown away.`;
+      $("n-stores").textContent = rows.length;
+
+      // Shelf
+      const max = Math.max(...rows.map((s) => s.rate));
+      $("shelf").querySelectorAll(".bar").forEach((b) => b.remove());
+      rows.forEach((s) => {
+        const b = document.createElement("button");
+        b.className = "bar";
+        b.dataset.id = s.store_id;
+        b.style.height = `${Math.max(3, (s.rate / max) * 100)}%`;
+        if (s.flagged) b.style.background = FIX[s.action].colour;
+        b.setAttribute("aria-pressed", s.store_id === selected);
+        b.setAttribute("aria-label", `${s.store_id}, ${s.zone}: ${s.rate.toFixed(1)} complaints per 1,000 orders${s.flagged ? `, needs: ${FIX[s.action].label}` : ""}`);
+        b.title = `${s.store_id}, ${s.zone}: ${s.rate.toFixed(1)} per 1,000 orders`;
+        b.onclick = () => { selected = s.store_id; render(); };
+        $("shelf").appendChild(b);
+      });
+      $("median").style.bottom = `${(med / max) * 100}%`;
+      $("median-label").textContent = `Typical store: ${med.toFixed(1)} per 1,000 orders`;
+      const counts = Object.keys(FIX).map((a) => [a, flagged.filter((s) => s.action === a).length]).filter(([, n]) => n);
+      $("fixes").innerHTML = counts.map(([a, n]) => `<span><i style="background:${FIX[a].colour}"></i>${FIX[a].label}: ${plural(n, "store", "stores")}</span>`).join("")
+        + `<span><i style="background:var(--healthy)"></i>Within normal range</span>`;
+
+      // Store card
+      const s = rows.find((r) => r.store_id === selected);
+      const pick = $("pick");
+      pick.innerHTML = [...rows].reverse().map((r) => `<option value="${r.store_id}">${r.store_id}, ${esc(r.zone)}${r.flagged ? "" : " (normal)"}</option>`).join("");
+      pick.value = s.store_id;
+      $("s-id").textContent = `Store ${s.store_id}`;
+      $("s-zone").textContent = s.zone;
+      $("s-rate").innerHTML = `${s.rate.toFixed(1)}<small>complaints per 1,000 orders</small>`;
+      const ratio = s.rate / med;
+      $("s-times").textContent = ratio >= 1.15 ? `${ratio.toFixed(1)}× the typical store.` : ratio <= 0.85 ? `Better than the typical store.` : `About the same as the typical store.`;
+      $("s-weeks").innerHTML = [0, 1, 2, 3].map((w) => `<i class="${w < s.weeks_above ? "on" : ""}"></i>`).join("")
+        + `<span>Over its limit in ${s.weeks_above} of 4 weeks</span>`;
+      const fix = $("s-fix");
+      if (s.flagged) { fix.textContent = FIX[s.action].label; fix.className = "tag"; fix.style.background = FIX[s.action].colour; }
+      else { fix.textContent = "No change needed"; fix.className = "tag none"; fix.style.background = ""; }
+      const steps = D.worst[s.store_id] || [];
+      $("steps-title").textContent = s.flagged ? "What the pickers at this store should change" : "This store is within its normal range";
+      $("steps").innerHTML = s.flagged
+        ? steps.map((w) => `<li><div>${esc(CHECK[w.reason](w.name))}<small>${plural(w.complaints, `${w.reason} complaint`, `${w.reason} complaints`)} in 4 weeks</small></div></li>`).join("")
+        : `<li><div>Nothing to change. Its complaints are within what chance alone would produce.<small>Most complaints here: ${esc(steps.map((w) => w.name).join(", ") || "none")}</small></div></li>`;
+
+      // Worth it?
+      $("o-reject").textContent = (+$("reject").value).toFixed(1);
+      $("o-catch").textContent = $("catch").value + "%";
+      $("o-scale").textContent = $("scale").value + "%";
+      $("net").textContent = inr(t.net);
+      $("net").className = `net num${t.net < 0 ? " neg" : ""}`;
+      $("net-sub").textContent = t.net < 0 ? "The fixes cost more than they save at these settings." : "saved over 4 weeks across the stores that need a fix";
+      const top = Math.max(t.saved, t.extra, 1);
+      $("compare").innerHTML = `
+        <div><span>Refunds saved</span><b style="width:${(t.saved / top) * 100}%;background:var(--ink)"></b><span>${inr(t.saved)}</span></div>
+        <div><span>Extra produce thrown away</span><b style="width:${(t.extra / top) * 100}%;background:var(--storage)"></b><span>${inr(t.extra)}</span></div>`;
+      $("breakeven").textContent = `Stricter picking pays for itself only while pickers throw away fewer than ${(1 / D.costRatio).toFixed(2)} units for each complaint it prevents. Measuring that ratio is the first thing a pilot should do.`;
+
+      document.querySelectorAll(".seg button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.reason === reason));
+    }
+
+    const CHECK = {
+      underweight: (n) => `Weigh every ${n} pack before bagging, and reject anything under ${Math.round((D.packs[n] || 0) * 0.98)} g.`,
+      overripe: (n) => `Press-test ${n} and set aside soft, bruised or browning units.`,
+      damaged: (n) => `Check ${n} for crushed or torn packs, and bag it on top.`,
+    };
+
+    document.querySelectorAll(".seg button").forEach((b) => (b.onclick = () => { reason = b.dataset.reason; render(); }));
+    $("pick").onchange = (e) => { selected = e.target.value; render(); };
+    ["reject", "catch", "scale"].forEach((id) => $(id).addEventListener("input", render));
+    render();
+
+    // About: the problem, evidence and what to try, from project.json. Opens only when asked.
+    fetch("../project.json").then((r) => r.json()).then(({ intro: i }) => {
+      const items = [["The problem", i.problem], ["Evidence", i.evidence], ["What this does", i.solution], ["Try first", i.tryFirst]];
+      $("intro-body").innerHTML = items.map(([k]) => `<dt>${k}</dt><dd></dd>`).join("");
+      document.querySelectorAll("#intro-body dd").forEach((dd, n) => (dd.textContent = items[n][1]));
+    }).catch(() => {});
+    $("about").onclick = () => $("intro").showModal();
+  </script>
+</body>
+</html>

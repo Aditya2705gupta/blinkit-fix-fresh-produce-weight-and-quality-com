@@ -5,6 +5,8 @@ It is not affiliated with or endorsed by Blinkit.
 
 **Live prototype:** https://blinkit-fix-fresh-produce-weight-an.vercel.app  ·  **Report:** [report/report.pdf](report/report.pdf)
 
+**Prototype 2** (a simpler, story-first version of the same analysis, same numbers): https://blinkit-fix-fresh-produce-weight-an.vercel.app/prototype2/
+
 > Synthetic data, generated to match public facts. Findings are illustrative, not the company's real numbers.
 
 ## Problem
