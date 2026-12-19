@@ -8,6 +8,6 @@
     "problem": "Customers get underweight or overripe produce, and a city-wide complaint rate hides which dark stores cause it.",
     "evidence": "About 5 of 45 public reviews read describe fresh quality or weight problems, such as 500 g orders arriving at 350 to 370 g, and Blinkit reports inventory loss of 1.8% of order value, mostly perishables.",
     "solution": "Ranks 60 stores (synthetic data) by fresh complaints per 1,000 orders against their inventory loss, flags the outliers with a control chart, names a fix for each, and prices the extra write-off.",
-    "tryFirst": "Move 'Units thrown out per complaint prevented' from 1.0 to 2.0 and watch the net turn thin."
+    "tryFirst": "Follow one 500 g tomato order from store S44, then switch to 'Today's store' to see the light pack go out. In the team view, move 'Units thrown out per complaint prevented' from 1.0 to 2.0 and watch the net turn thin."
   }
 }

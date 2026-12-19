@@ -211,13 +211,18 @@
   </table>
 
   <h2 class="page">8. The prototype</h2>
-  <p>One screen, "Fresh complaints by store", for the weekly review. The top row shows the worst 10% of stores, the
+  <p>The page opens with a two-row flowchart (today, and with the fix) and a switch between two views. The
+    <b>customer view</b> follows one 500 g tomato order from S44, a store the chart flags for its scale, in a
+    Blinkit-style phone mock-up. "After the fix" has the picker weigh the pack and reject it under 490 g. "Today's
+    store" sends it out at about 365 g and ends in a ₹32 refund. A "Guide me" button walks through both, step by step.</p>
+  <p>The <b>Blinkit team view</b> is the weekly review screen. The top row shows the worst 10% of stores, the
     median store, how many stores are above their limit and the net ₹ of the fixes. A scatter puts every store on
     complaint rate against inventory loss; a ranked table shows each store's fix; zone and complaint-type filters
     recompute the control chart in the browser. Three sliders (catch rate, units thrown out per complaint prevented,
     scale-fix share) recompute refunds saved, extra write-off, net ₹ and the loss guardrail. Selecting a store
     shows a picker check list built from its own worst SKUs, and "Copy visit list" copies the flagged stores and
-    their fixes for the weekly ops thread.</p>
+    their fixes for the weekly ops thread. A "Check the numbers" box links each number to its SQL query and the
+    CSV files.</p>
   <p>The browser recomputes with the same rules as the Python analysis, and its numbers were checked against the
     analysis output: they match to the rupee.</p>
 

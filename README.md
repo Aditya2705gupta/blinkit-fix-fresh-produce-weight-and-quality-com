@@ -122,17 +122,27 @@ All in `sql/queries.sql`, run on Postgres (Neon) by `helpers.py`.
 
 ## Walkthrough
 
-1. Open the prototype. The top row shows the worst 10% of stores (12.7 per 1,000), the median store (5.6),
-   9 of 60 stores above their control limit, and the net ₹ of the fixes.
-2. The scatter puts every store on complaint rate against inventory loss. Coloured dots are flagged stores:
+The page opens in the customer view, in dark theme (a switch in the header turns it light). "Guide me" walks
+through every step below.
+
+1. **Customer view, after the fix.** Tap "Place the order", "Pack it at the store", "Deliver it" and "Open the
+   bag" to follow one 500 g tomato order (₹32) from S44, a store flagged for its scale. The picker weighs the
+   pack and rejects anything under 490 g, so a full 500 g arrives.
+2. **Customer view, today.** Tap "Today's store" and go again: the pack leaves at about 365 g (the average
+   reported weight at the 3 scale stores), and "Report an issue" ends in a ₹32 refund. S44 had 35 tomato weight
+   complaints in 4 weeks.
+3. Flip the switch to the **Blinkit team view**. The top row shows the worst 10% of stores (12.7 per 1,000),
+   the median store (5.6), 9 of 60 stores above their control limit, and the net ₹ of the fixes.
+4. The scatter puts every store on complaint rate against inventory loss. Coloured dots are flagged stores:
    blue for scales, amber for picking, red for storage. Click a dot or a store ID in the table.
-3. The "Picker check" panel lists the three things that store's pickers should check, built from its own worst
+5. The "Picker check" panel lists the three things that store's pickers should check, built from its own worst
    SKUs (S44: weigh every tomato pack, reject under 490 g).
-4. Move "Units thrown out per complaint prevented" from 1.0 to 2.0: net falls from ₹22,038 to ₹3,736 and loss
+6. Move "Units thrown out per complaint prevented" from 1.0 to 2.0: net falls from ₹22,038 to ₹3,736 and loss
    rises to 3.93%. Set "Bad units caught at picking" to 0 to see the scale fix alone.
-5. Switch "Complaint type" to Underweight: only the 3 scale stores stay flagged. Pick a zone to plan for one
+7. Switch "Complaint type" to Underweight: only the 3 scale stores stay flagged. Pick a zone to plan for one
    area manager.
-6. "Copy visit list" copies the flagged stores and their fix, ready to paste into the weekly ops thread.
+8. "Copy visit list" copies the flagged stores and their fix, ready to paste into the weekly ops thread.
+9. "Check the numbers" links each number to its query lines in `sql/queries.sql` and to the CSV files in `data/`.
 
 Until the Tableau version is published, the chart above is the static view; the spec is in
 `tableau/dashboard_spec.md` and the extracts are in `tableau/`.

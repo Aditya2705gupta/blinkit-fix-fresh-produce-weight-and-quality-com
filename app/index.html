@@ -1,58 +1,173 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
-  <title>Fresh complaints by store</title>
+  <title>Stop underweight produce at the store that sends it</title>
   <style>
     :root {
-      --page: #f6f6f4; --panel: #fff; --text: #1d1f21; --text-2: #5c6166; --line: #e2e2de;
-      --accent: #1f6f50; --amber: #a35a00; --red: #b3261e; --blue: #1a5fb4; --grey: #8d9399;
+      --page: #f4f5f2; --panel: #fff; --text: #1c1f1d; --text-2: #5b615d; --line: #e0e3df;
+      --accent: #0c831f; --accent-ink: #fff; --accent-bg: #e4f3e6; --accent-text: #0a6c19;
+      --green: #1d7a46; --green-bg: #e5f4eb; --amber: #8f5600; --amber-bg: #fdf1dc; --red: #b3261e; --red-bg: #fbe9e8;
+      --blue: #1a5fb4; --blue-bg: #e6eef9; --grey: #8d9399;
+      --slate: #2b302d; --slate-bg: #eceeeb; --panel-line: #d6dad5; --track: #e5e8e4; --bar: #8a918c;
+      --howto-bg: #fff8e1; --howto-line: #efd48a; --track-off: #c4cac5; --frame: #1b1d1c;
+      /* the phone keeps Blinkit's own light look in both themes */
+      --app-bg: #f4f6f3; --app-card: #fff; --app-text: #1c1f1d; --app-text-2: #5b615d; --app-line: #e3e6e2;
+      --app-yellow: #f8cb46; --app-green: #0c831f; --app-green-bg: #e4f3e6; --app-red: #b3261e; --app-red-bg: #fbe9e8;
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --page: #111412; --panel: #1b1f1c; --text: #e8eae8; --text-2: #a7ada9; --line: #323833;
+      --accent: #2ea043; --accent-ink: #fff; --accent-bg: #173020; --accent-text: #7fd68f;
+      --green: #5cc985; --green-bg: #17301f; --amber: #e8bd6a; --amber-bg: #2f2711; --red: #ff8a80; --red-bg: #3a1c1c;
+      --blue: #8fb4ff; --blue-bg: #1c2747; --grey: #7d8580;
+      --slate: #0a0c0b; --slate-bg: #161917; --panel-line: #2b302c; --track: #2a2f2b; --bar: #7d8580;
+      --howto-bg: #2f2711; --howto-line: #6b5520; --track-off: #3a403b; --frame: #000;
     }
     * { box-sizing: border-box; }
-    body { font: 15px/1.45 "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; margin: 0; color: var(--text); background: var(--page); }
-    .num { font-variant-numeric: tabular-nums; }
-    header, main, footer { max-width: 1180px; margin: 0 auto; padding: 0 16px; }
-    header { display: flex; align-items: flex-start; gap: 12px; padding-top: 20px; }
-    header div { flex: 1; }
-    h1 { font-size: 21px; margin: 0; }
-    h2 { font-size: 15px; margin: 0 0 10px; }
-    .sub { color: var(--text-2); margin: 2px 0 0; font-size: 14px; }
-    .btn { border: 1px solid var(--line); border-radius: 6px; padding: 7px 12px; font: 600 14px inherit; font-family: inherit; background: var(--panel); color: var(--text); cursor: pointer; }
-    .btn-accent { background: var(--accent); border-color: var(--accent); color: #fff; width: 100%; padding: 9px 12px; }
-    :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+    body { font: 15px/1.45 Roboto, "Segoe UI", "Helvetica Neue", Arial, sans-serif; margin: 0; color: var(--text); background: var(--page); }
+    header, main, footer, .story, .switchbar, .live { max-width: 1180px; margin-left: auto; margin-right: auto; padding: 0 20px; }
+    header { display: flex; align-items: center; gap: 14px; padding-top: 22px; }
+    h1 { font-size: 21px; margin: 0; flex: 1; }
+    h2 { font-size: 16px; margin: 0 0 10px; }
+    main { margin-top: 10px; }
+    .btn { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; font: 600 14px/1.2 inherit; font-family: inherit; background: var(--panel); color: var(--text); cursor: pointer; }
+    .btn-accent { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+    .btn:disabled { opacity: .55; cursor: default; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    footer { color: var(--text-2); font-size: 13px; padding-top: 20px; padding-bottom: 32px; }
+    .muted { color: var(--text-2); font-size: 13px; }
 
-    .kpis { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--line); background: var(--panel); margin: 16px 0; }
-    .kpi { padding: 12px 14px; border-left: 1px solid var(--line); }
-    .kpi:first-child { border-left: 0; }
-    .kpi b { display: block; font-size: 24px; font-weight: 650; }
-    .kpi span { color: var(--text-2); font-size: 13px; }
+    /* flowchart */
+    .story { margin-top: 14px; }
+    .story-in { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 18px; display: flex; flex-direction: column; gap: 10px; }
+    .flow-row { display: flex; align-items: center; gap: 12px; }
+    .flow-label { flex: none; width: 52px; font-size: 13px; font-weight: 700; color: var(--red); }
+    .flow-label.fix { color: var(--green); }
+    .flow { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 0; }
+    .flow li { position: relative; font-size: 13px; padding: 5px 10px; border-radius: 999px; background: var(--slate-bg); white-space: nowrap; }
+    .flow li + li { margin-left: 22px; }
+    .flow li + li::before { content: ""; position: absolute; left: -16px; top: 50%; width: 10px; border-top: 1.5px solid var(--text-2); }
+    .flow li + li::after { content: ""; position: absolute; left: -9px; top: calc(50% - 3px); border: 3.5px solid transparent; border-left: 4px solid var(--text-2); }
+    .flow .bad { background: var(--red-bg); color: var(--red); }
+    .flow .new { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+    .flow .good { background: var(--green-bg); color: var(--green); font-weight: 600; }
+    .flow-note { margin: 0; font-size: 13px; color: var(--text-2); }
+    @media (max-width: 600px) { .flow-row { flex-direction: column; align-items: flex-start; gap: 4px; } .flow li { white-space: normal; } }
 
-    .filters { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 12px; }
+    /* switches */
+    .switchbar { margin-top: 18px; }
+    .viewswitch { display: inline-flex; align-items: center; gap: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 8px 16px; }
+    .viewswitch .side { font-weight: 700; font-size: 15px; color: var(--text-2); cursor: pointer; user-select: none; }
+    .viewswitch .side.on { color: var(--text); }
+    .switch { position: relative; width: 56px; height: 30px; flex: none; border: 0; border-radius: 999px; background: var(--accent); cursor: pointer; padding: 0; }
+    .switch[aria-checked="true"] { background: var(--slate); box-shadow: inset 0 0 0 1px var(--track-off); }
+    .switch .knob { position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.3); }
+    .switch[aria-checked="true"] .knob { transform: translateX(26px); }
+    .theme { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--text-2); }
+    .theme .switch { width: 44px; height: 24px; background: var(--track-off); }
+    .theme .switch .knob { width: 18px; height: 18px; }
+    .theme .switch[aria-checked="true"] { background: var(--accent); box-shadow: none; }
+    .theme .switch[aria-checked="true"] .knob { transform: translateX(20px); }
+    @media (prefers-reduced-motion: no-preference) { .switch, .switch .knob { transition: all .2s; } }
+    .live { margin-top: 14px; font-size: 14px; display: flex; align-items: center; gap: 8px; }
+    .live b { white-space: nowrap; color: var(--green); }
+    .live-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: #1fa34a; }
+    @media (prefers-reduced-motion: no-preference) { .live-dot { animation: live 1.6s ease-out infinite; } }
+    @keyframes live { 0% { box-shadow: 0 0 0 0 rgba(31,163,74,.5); } 100% { box-shadow: 0 0 0 8px rgba(31,163,74,0); } }
+
+    /* the two sides */
+    .side-tag { display: inline-block; font-size: 13px; font-weight: 700; border-radius: 999px; padding: 3px 10px; margin-bottom: 8px; }
+    .cust .side-tag { background: var(--accent-bg); color: var(--accent-text); }
+    .team .side-tag { background: var(--line); color: var(--text); }
+    .cust { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
+    .cust:not([hidden]) { display: grid; grid-template-columns: 1fr 360px; gap: 28px; align-items: start; }
+    .team { background: var(--slate-bg); border-radius: 14px; padding: 16px; }
+    .howto { background: var(--howto-bg); border: 1px solid var(--howto-line); border-radius: 10px; padding: 10px 12px; font-size: 14px; margin: 12px 0; }
+    .howto b { display: block; margin-bottom: 2px; }
+
+    /* segmented control */
+    .seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+    .seg input { position: absolute; opacity: 0; pointer-events: none; }
+    .seg label { padding: 7px 12px; cursor: pointer; font-size: 14px; border-left: 1px solid var(--line); }
+    .seg label:first-of-type { border-left: 0; }
+    .seg input:checked + label { background: var(--accent); color: var(--accent-ink); }
+    .seg input:focus-visible + label { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+    /* what happens, step by step */
+    .clock { list-style: none; margin: 14px 0 0; padding: 0; }
+    .clock li { display: grid; grid-template-columns: 140px 1fr; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; color: var(--text-2); }
+    .clock li b { font-weight: 600; }
+    .clock li.past { color: var(--text); }
+    .clock li.now { color: var(--text); background: var(--accent-bg); margin: 0 -8px; padding: 8px; border-radius: 6px; border-top-color: transparent; }
+    .clock li.now b { color: var(--accent-text); }
+    .clock li.bad span { color: var(--red); }
+    .next-row { display: flex; gap: 10px; align-items: center; margin-top: 12px; flex-wrap: wrap; }
+    @media (prefers-reduced-motion: no-preference) { .pulse { animation: nudge 1.6s ease-in-out infinite; } }
+    @keyframes nudge { 0%, 100% { box-shadow: 0 0 0 0 rgba(12,131,31,.5); } 50% { box-shadow: 0 0 0 6px rgba(12,131,31,0); } }
+
+    /* phone, Blinkit app style */
+    .phone { border: 8px solid var(--frame); border-radius: 30px; overflow: hidden; background: var(--app-bg); color: var(--app-text); }
+    .appbar { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; background: var(--app-yellow); }
+    .appbar img { height: 34px; width: 104px; object-fit: cover; display: block; }   /* square logo: show its wordmark strip */
+    .appbar span { font-weight: 700; font-size: 14px; color: var(--app-text); }
+    .screen { padding: 14px 12px 16px; display: grid; gap: 12px; min-height: 500px; align-content: start; }
+    .acard { background: var(--app-card); border-radius: 14px; padding: 14px; display: grid; gap: 6px; }
+    .acard h3 { margin: 0; font-size: 16px; }
+    .acard p { margin: 0; font-size: 13.5px; color: var(--app-text-2); }
+    .item { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: center; }
+    .item b { font-size: 15px; }
+    .item .price { font-weight: 700; }
+    .status { border-radius: 14px; padding: 14px; display: grid; gap: 6px; }
+    .status strong { font-size: 16px; }
+    .status p { margin: 0; font-size: 13.5px; }
+    .st-wait { background: var(--app-card); }
+    .st-ok { background: var(--app-green-bg); color: var(--app-green); }
+    .st-bad { background: var(--app-red-bg); color: var(--app-red); }
+    .steps { list-style: none; margin: 0; padding: 0; }
+    .steps li { display: grid; grid-template-columns: 22px 1fr; gap: 10px; align-items: start; font-size: 13.5px; padding: 6px 0; color: var(--app-text-2); }
+    .steps .sd { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--app-line); margin-top: 1px; }
+    .steps .done { color: var(--app-text); }
+    .steps .done .sd { background: var(--app-green); border-color: var(--app-green); }
+    .steps .warn { color: var(--app-red); font-weight: 600; }
+    .steps .warn .sd { border-color: var(--app-red); background: var(--app-red-bg); }
+    .abtn { border: 0; border-radius: 10px; padding: 12px; font: 600 15px inherit; font-family: inherit; background: var(--app-green); color: #fff; cursor: pointer; width: 100%; }
+    .phone :focus-visible { outline: 2px solid var(--app-green); outline-offset: 2px; }
+
+    /* team view */
+    .team .panel { background: var(--panel); border: 1px solid var(--panel-line); border-radius: 10px; overflow: hidden; margin-bottom: 16px; }
+    .panel-bar { background: var(--slate); color: #fff; padding: 10px 18px; font-weight: 600; font-size: 14px; display: flex; justify-content: space-between; gap: 10px; }
+    .panel-bar span { font-weight: 400; opacity: .75; }
+    .panel-body { padding: 16px 18px; }
+    .src-note { margin: 0 0 14px; padding: 8px 10px; background: var(--amber-bg); color: var(--amber); border-radius: 6px; font-size: 13px; }
+    .grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; align-items: start; }
+    .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); margin-bottom: 14px; }
+    .kpi { padding: 12px 10px 12px 0; min-width: 0; }
+    .kpi + .kpi { padding-left: 10px; border-left: 1px solid var(--line); }
+    .kpi b { display: block; font-size: 24px; font-variant-numeric: tabular-nums; }
+    .kpi span { font-size: 12.5px; color: var(--text-2); }
+    .filters { display: flex; flex-wrap: wrap; gap: 16px; }
     .filters label, .inputs label { display: grid; gap: 4px; font-size: 13px; color: var(--text-2); }
-    select { font: inherit; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--text); min-width: 180px; }
-
-    .grid { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 16px; align-items: start; }
-    section.box { background: var(--panel); border: 1px solid var(--line); padding: 14px; margin-bottom: 16px; }
+    select { font: inherit; padding: 6px 8px; border-radius: 6px; border: 1px solid var(--line); background: var(--panel); color: var(--text); min-width: 180px; }
+    .num { font-variant-numeric: tabular-nums; }
     svg { display: block; width: 100%; height: auto; }
-    svg text { font: 11px "Segoe UI", system-ui, sans-serif; fill: var(--text-2); }
-    .dot { cursor: pointer; stroke: #fff; stroke-width: 1; }
+    svg text { font: 11px Roboto, "Segoe UI", sans-serif; fill: var(--text-2); }
+    .dot { cursor: pointer; stroke: var(--panel); stroke-width: 1; }
     .dot.sel { stroke: var(--text); stroke-width: 2; }
     .legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; color: var(--text-2); margin-top: 6px; }
     .legend i, .badge i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; }
-
     .scroll { overflow-x: auto; }
     table { border-collapse: collapse; width: 100%; font-size: 14px; }
     th, td { padding: 7px 8px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
     th { font-size: 13px; font-weight: 600; color: var(--text-2); }
     td.r, th.r { text-align: right; }
-    tr.sel td { background: #eef3f0; }
+    tr.sel td { background: var(--accent-bg); }
     td button { border: 0; background: none; font: inherit; font-weight: 600; color: var(--text); padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
-    .meter { display: inline-block; width: 70px; height: 6px; background: var(--line); vertical-align: middle; margin-left: 8px; }
-    .meter span { display: block; height: 100%; background: var(--text-2); }
+    .meter { display: inline-block; width: 70px; height: 6px; background: var(--track); vertical-align: middle; margin-left: 8px; }
+    .meter span { display: block; height: 100%; background: var(--bar); }
     .badge { font-size: 13px; }
-
     .inputs { display: grid; gap: 12px; margin-bottom: 14px; }
     .inputs .row { display: flex; justify-content: space-between; gap: 10px; color: var(--text); font-size: 14px; }
     input[type=range] { width: 100%; accent-color: var(--accent); }
@@ -61,126 +176,316 @@
     dl.out dd { margin: 0; text-align: right; font-weight: 600; }
     .neg { color: var(--red); }
     .warn { color: var(--amber); }
-    ol.check { margin: 0; padding-left: 20px; }
+    ol.check { margin: 0; padding-left: 20px; font-size: 14px; }
     ol.check li { margin-bottom: 6px; }
-    .muted { color: var(--text-2); font-size: 13px; }
     #copied { min-height: 18px; margin: 6px 0 0; }
-
-    footer { color: var(--text-2); font-size: 13px; padding-bottom: 28px; }
-    dialog { border: 1px solid var(--line); border-radius: 8px; padding: 22px; max-width: 460px; }
+    .verify p { margin: 0 0 8px; font-size: 14px; color: var(--text-2); }
+    .verify ul { margin: 0; padding-left: 18px; font-size: 14px; }
+    .verify li { margin-bottom: 4px; }
+    .verify a { color: var(--accent-text); font-weight: 600; }
+    dialog { background: var(--panel); color: var(--text); border: 0; border-radius: 10px; padding: 24px; width: min(440px, calc(100vw - 32px)); max-width: none; box-shadow: 0 8px 30px rgba(0,0,0,.25); }
     dialog dt { font-weight: 600; margin-top: 10px; } dialog dd { margin: 2px 0 0; color: var(--text-2); }
 
     @media (max-width: 860px) {
-      .grid { grid-template-columns: minmax(0, 1fr); }
-      .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .kpi:nth-child(3) { border-left: 0; }
-      .kpi:nth-child(n+3) { border-top: 1px solid var(--line); }
+      .cust:not([hidden]), .grid { grid-template-columns: minmax(0, 1fr); }
+      .phone { max-width: 360px; width: 100%; justify-self: center; }
+      .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 0; }
+      .kpi, .kpi + .kpi { padding: 10px 8px; border-left: 0; border-top: 1px solid var(--line); }
     }
-    @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+    @media (max-width: 600px) { header { flex-wrap: wrap; } header h1 { flex-basis: 100%; } .theme { margin-right: auto; } }
+    @media (max-width: 480px) {
+      .clock li { grid-template-columns: 1fr; gap: 2px; }
+      .viewswitch { gap: 8px; padding: 8px 12px; }
+      .viewswitch .side { font-size: 14px; }
+      select { min-width: 0; }
+    }
   </style>
+  <script>
+    // Live site only (*.vercel.app): usage goes to PostHog. Locally and in ./check.sh nothing is tracked.
+    const live = location.hostname.endsWith(".vercel.app");
+    window.track = () => {};
+    if (live && "phc_tyJh4sL4Merm9C9ewi76XCGo4HarQcCXthbJfKyQY4tc".startsWith("phc_")) {
+      const s = document.createElement("script");
+      s.src = "https://us.i.posthog.com/static/array.js";
+      s.async = true;
+      s.onload = () => {
+        window.posthog.init("phc_tyJh4sL4Merm9C9ewi76XCGo4HarQcCXthbJfKyQY4tc", { api_host: "https://us.i.posthog.com", person_profiles: "identified_only", autocapture: false });
+        window.track = (event, props = {}) => window.posthog.capture(event, { project: document.title, ...props });
+        window.track("screen_viewed");
+      };
+      document.head.append(s);
+    }
+    // Theme before first paint, so the page does not flash: dark unless the visitor chose light.
+    document.documentElement.dataset.theme = localStorage.getItem("theme") === "light" ? "light" : "dark";
+  </script>
 </head>
 <body>
   <header>
-    <div>
-      <h1>Fresh complaints by store</h1>
-      <p class="sub">60 dark stores in Delhi NCR, top 20 fresh SKUs, 5 Oct to 1 Nov 2026. Synthetic data.</p>
-    </div>
+    <h1>Stop underweight produce at the store that sends it</h1>
+    <span class="theme">Dark theme <button class="switch" id="themetoggle" role="switch" aria-checked="true" aria-label="Dark theme"><span class="knob"></span></button></span>
+    <button class="btn btn-accent" id="g-start">Guide me</button>
     <button class="btn" id="about">About</button>
   </header>
 
+  <section class="story" aria-label="The problem and the fix">
+    <div class="story-in">
+      <div class="flow-row">
+        <span class="flow-label">Today</span>
+        <ol class="flow">
+          <li>500 g tomatoes ordered</li><li>Store scale reads light</li><li class="bad">Pack leaves at about 365 g</li><li class="bad">Customer complains in chat</li><li class="bad">Refund, same store next day</li>
+        </ol>
+      </div>
+      <div class="flow-row">
+        <span class="flow-label fix">Fix</span>
+        <ol class="flow">
+          <li>Weekly chart flags the store</li><li class="new">Scale fixed, picker weighs every pack</li><li>Light pack rejected</li><li class="good">Full 500 g arrives</li>
+        </ol>
+      </div>
+      <p class="flow-note">Based on public reviews of 500 g orders arriving at 350 to 370 g. Store S44 and every number below come from the synthetic data.</p>
+    </div>
+  </section>
+
+  <div class="switchbar">
+    <div class="viewswitch">
+      <span class="side side-c on" data-view="cust">Customer view</span>
+      <button class="switch" id="viewtoggle" role="switch" aria-checked="false" aria-label="Show the Blinkit team view"><span class="knob"></span></button>
+      <span class="side side-t" data-view="team">Blinkit team view</span>
+    </div>
+  </div>
+  <p class="live"><span class="live-dot" aria-hidden="true"></span><b>Live prototype</b> <span id="live-hint">Follow one tomato order from the store to the kitchen.</span></p>
+
   <main>
-    <div class="kpis num" aria-live="polite">
-      <div class="kpi"><b id="k-worst">-</b><span>per 1,000 fresh orders, worst 10% of stores</span></div>
-      <div class="kpi"><b id="k-median">-</b><span>per 1,000 fresh orders, median store</span></div>
-      <div class="kpi"><b id="k-flagged">-</b><span>stores above their control limit</span></div>
-      <div class="kpi"><b id="k-net">-</b><span>net over 4 weeks if the fixes run</span></div>
-    </div>
-
-    <div class="filters">
-      <label>Zone
-        <select id="zone"><option value="">All zones</option></select>
-      </label>
-      <label>Complaint type
-        <select id="reason">
-          <option value="all">All fresh complaints</option>
-          <option value="quality">Overripe or damaged</option>
-          <option value="underweight">Underweight</option>
-        </select>
-      </label>
-    </div>
-
-    <div class="grid">
+    <section class="cust" id="cust" aria-labelledby="cust-title">
       <div>
-        <section class="box">
-          <h2>Complaint rate against inventory loss</h2>
-          <svg id="chart" viewBox="0 0 640 300" role="img" aria-label="Scatter of stores: complaint rate against inventory loss"></svg>
-          <div class="legend" id="legend"></div>
-        </section>
-        <section class="box">
-          <h2>Stores ranked by complaint rate</h2>
-          <div class="scroll">
-            <table class="num">
-              <thead><tr><th>#</th><th>Store</th><th>Zone</th><th class="r">Per 1,000</th><th class="r">Loss %</th><th class="r">Weeks over limit</th><th>Fix</th></tr></thead>
-              <tbody id="rows"></tbody>
-            </table>
+        <span class="side-tag">Customer view</span>
+        <h2 id="cust-title">500 g of tomatoes from store S44</h2>
+        <div class="seg" role="radiogroup" aria-label="Which store">
+          <input type="radio" name="mode" id="m-today" value="today"><label for="m-today">Today's store</label>
+          <input type="radio" name="mode" id="m-new" value="new" checked><label for="m-new">After the fix</label>
+        </div>
+        <div class="howto" id="howto" aria-live="polite"></div>
+        <ol class="clock" id="clock"></ol>
+        <div class="next-row">
+          <button class="btn btn-accent pulse" id="next">Place the order</button>
+          <button class="btn" id="restart">Start over</button>
+        </div>
+      </div>
+      <div class="phone">
+        <div class="appbar"><img src="logo.png" alt="Blinkit" width="104" height="34"><span>Your order</span></div>
+        <div class="screen" id="screen" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section class="team" id="team" aria-labelledby="team-title" hidden>
+      <span class="side-tag">Blinkit team view</span>
+      <div class="panel">
+        <div class="panel-bar">Fresh complaints by store, last 4 weeks <span>internal</span></div>
+        <div class="panel-body">
+          <h2 id="team-title">Which stores to visit this week, and the fix for each</h2>
+          <p class="src-note" id="src-note">Synthetic, not Blinkit data.</p>
+          <div class="kpis" aria-live="polite">
+            <div class="kpi"><b id="k-worst">-</b><span>per 1,000 fresh orders, worst 10% of stores</span></div>
+            <div class="kpi"><b id="k-median">-</b><span>per 1,000 fresh orders, median store</span></div>
+            <div class="kpi"><b id="k-flagged">-</b><span>stores above their control limit</span></div>
+            <div class="kpi"><b id="k-net">-</b><span>net over 4 weeks if the fixes run</span></div>
           </div>
-          <button class="btn" id="more" style="margin-top:10px"></button>
-        </section>
+          <div class="filters">
+            <label>Zone <select id="zone"><option value="">All zones</option></select></label>
+            <label>Complaint type
+              <select id="reason">
+                <option value="all">All fresh complaints</option>
+                <option value="quality">Overripe or damaged</option>
+                <option value="underweight">Underweight</option>
+              </select>
+            </label>
+          </div>
+        </div>
       </div>
 
-      <div>
-        <section class="box">
-          <h2>Cost of the fixes</h2>
-          <div class="inputs">
-            <label><span class="row">Bad units caught at picking <output id="o-catch" class="num"></output></span>
-              <input type="range" id="catch" min="0" max="100" step="5"></label>
-            <label><span class="row">Units thrown out per complaint prevented <output id="o-reject" class="num"></output></span>
-              <input type="range" id="reject" min="1" max="3" step="0.1"></label>
-            <label><span class="row">Weight complaints removed by a scale fix <output id="o-scale" class="num"></output></span>
-              <input type="range" id="scale" min="0" max="100" step="5"></label>
+      <div class="grid">
+        <div>
+          <div class="panel">
+            <div class="panel-bar">Complaint rate against inventory loss <span>internal</span></div>
+            <div class="panel-body">
+              <svg id="chart" viewBox="0 0 640 300" role="img" aria-label="Scatter of stores: complaint rate against inventory loss"></svg>
+              <div class="legend" id="legend"></div>
+            </div>
           </div>
-          <dl class="out num">
-            <dt>Refunds saved</dt><dd id="o-saved"></dd>
-            <dt>Extra write-off</dt><dd id="o-extra"></dd>
-            <dt>Net</dt><dd id="o-net"></dd>
-            <dt>Complaints per 1,000, fixed stores</dt><dd id="o-rate"></dd>
-            <dt>Inventory loss, fixed stores</dt><dd id="o-loss"></dd>
-          </dl>
-          <button class="btn btn-accent" id="copy">Copy visit list</button>
-          <p class="muted" id="copied" aria-live="polite"></p>
-        </section>
-        <section class="box">
-          <h2 id="check-title">Picker check</h2>
-          <ol class="check" id="check"></ol>
-        </section>
+          <div class="panel">
+            <div class="panel-bar">Stores ranked by complaint rate <span>internal</span></div>
+            <div class="panel-body">
+              <div class="scroll">
+                <table class="num">
+                  <thead><tr><th>#</th><th>Store</th><th>Zone</th><th class="r">Per 1,000</th><th class="r">Loss %</th><th class="r">Weeks over limit</th><th>Fix</th></tr></thead>
+                  <tbody id="rows"></tbody>
+                </table>
+              </div>
+              <button class="btn" id="more" style="margin-top:10px"></button>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="panel">
+            <div class="panel-bar">Cost of the fixes <span>internal</span></div>
+            <div class="panel-body">
+              <div class="inputs">
+                <label><span class="row">Bad units caught at picking <output id="o-catch" class="num"></output></span>
+                  <input type="range" id="catch" min="0" max="100" step="5"></label>
+                <label><span class="row">Units thrown out per complaint prevented <output id="o-reject" class="num"></output></span>
+                  <input type="range" id="reject" min="1" max="3" step="0.1"></label>
+                <label><span class="row">Weight complaints removed by a scale fix <output id="o-scale" class="num"></output></span>
+                  <input type="range" id="scale" min="0" max="100" step="5"></label>
+              </div>
+              <dl class="out num">
+                <dt>Refunds saved</dt><dd id="o-saved"></dd>
+                <dt>Extra write-off</dt><dd id="o-extra"></dd>
+                <dt>Net</dt><dd id="o-net"></dd>
+                <dt>Complaints per 1,000, fixed stores</dt><dd id="o-rate"></dd>
+                <dt>Inventory loss, fixed stores</dt><dd id="o-loss"></dd>
+              </dl>
+              <button class="btn btn-accent" id="copy" style="width:100%">Copy visit list</button>
+              <p class="muted" id="copied" aria-live="polite"></p>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-bar"><span id="check-title" style="opacity:1;font-weight:600">Picker check</span> <span>internal</span></div>
+            <div class="panel-body"><ol class="check" id="check"></ol></div>
+          </div>
+        </div>
       </div>
-    </div>
+
+      <div class="panel">
+        <div class="panel-bar">Check the numbers <span>source</span></div>
+        <div class="panel-body verify">
+          <p>The sample stores, orders and complaints are in the CSV files; these SQL queries count them. Blinkit's real store data is not public.</p>
+          <ul>
+            <li><a href="https://github.com/Aditya2705gupta/blinkit-fix-fresh-produce-weight-and-quality-com/blob/main/sql/queries.sql#L4-L25" target="_blank" rel="noopener">Store complaint rate SQL</a> (complaints per 1,000 fresh orders, rank and decile)</li>
+            <li><a href="https://github.com/Aditya2705gupta/blinkit-fix-fresh-produce-weight-and-quality-com/blob/main/sql/queries.sql#L27-L43" target="_blank" rel="noopener">Worst 10% against the median SQL</a> (the headline numbers)</li>
+            <li><a href="https://github.com/Aditya2705gupta/blinkit-fix-fresh-produce-weight-and-quality-com/blob/main/sql/queries.sql#L45-L61" target="_blank" rel="noopener">Weekly store rate SQL</a> (feeds the control limit and "weeks over limit")</li>
+            <li><a href="https://github.com/Aditya2705gupta/blinkit-fix-fresh-produce-weight-and-quality-com/blob/main/sql/queries.sql#L96-L117" target="_blank" rel="noopener">Rate against loss SQL</a> (inventory loss % and refunds per store)</li>
+            <li><a href="https://github.com/Aditya2705gupta/blinkit-fix-fresh-produce-weight-and-quality-com/blob/main/sql/queries.sql#L119-L128" target="_blank" rel="noopener">Underweight by SKU SQL</a> (reported weight against pack size)</li>
+            <li><a href="https://github.com/Aditya2705gupta/blinkit-fix-fresh-produce-weight-and-quality-com/blob/main/sql/queries.sql#L130-L140" target="_blank" rel="noopener">Worst SKUs per store SQL</a> (the picker check)</li>
+            <li><a href="https://github.com/Aditya2705gupta/blinkit-fix-fresh-produce-weight-and-quality-com/blob/main/data/complaints.csv" target="_blank" rel="noopener">data/complaints.csv</a>, <a href="https://github.com/Aditya2705gupta/blinkit-fix-fresh-produce-weight-and-quality-com/blob/main/data/store_day.csv" target="_blank" rel="noopener">data/store_day.csv</a>, <a href="https://github.com/Aditya2705gupta/blinkit-fix-fresh-produce-weight-and-quality-com/blob/main/data/store_sku_day.csv" target="_blank" rel="noopener">data/store_sku_day.csv</a>, <a href="https://github.com/Aditya2705gupta/blinkit-fix-fresh-produce-weight-and-quality-com/blob/main/data/skus.csv" target="_blank" rel="noopener">data/skus.csv</a> and <a href="https://github.com/Aditya2705gupta/blinkit-fix-fresh-produce-weight-and-quality-com/blob/main/data/stores.csv" target="_blank" rel="noopener">data/stores.csv</a></li>
+          </ul>
+        </div>
+      </div>
+    </section>
   </main>
-  <footer>Independent prototype built for Blinkit by Aditya Gupta. Not affiliated with Blinkit. Synthetic data.</footer>
+  <footer>Independent prototype by Aditya Gupta. Not affiliated with Blinkit. The logo and colours belong to Blinkit and are used only to illustrate the idea; the screens are mock-ups. Synthetic data.</footer>
 
   <dialog id="intro" aria-labelledby="intro-title">
-    <h2 id="intro-title" style="margin:0 0 4px;font-size:18px">Fresh complaints by store</h2>
+    <h2 id="intro-title" style="margin:0 0 4px;font-size:18px">Stop underweight produce at the store that sends it</h2>
     <dl id="intro-body"></dl>
-    <form method="dialog" style="margin-top:16px"><button class="btn">Close</button></form>
+    <form method="dialog" style="margin-top:16px"><button class="btn btn-accent">Try it</button></form>
   </dialog>
 
   <script src="data.js"></script>
   <script src="plan.js"></script>
   <script>
+    // Intro dialog from project.json (copied next to this page by check.sh); shown once per browser.
+    const intro = document.getElementById("intro");
+    fetch("project.json").then((r) => r.json()).then(({ intro: i }) => {
+      const items = [["The problem", i.problem], ["Evidence", i.evidence], ["What this does", i.solution], ["Try first", i.tryFirst]];
+      document.getElementById("intro-body").innerHTML = items.map(() => "<dt></dt><dd></dd>").join("");
+      document.querySelectorAll("#intro-body dt").forEach((dt, n) => (dt.textContent = items[n][0]));
+      document.querySelectorAll("#intro-body dd").forEach((dd, n) => (dd.textContent = items[n][1]));
+      if (!navigator.webdriver && !localStorage.getItem("introSeen")) { intro.showModal(); localStorage.setItem("introSeen", "1"); }
+    }).catch(() => {});
+    document.getElementById("about").onclick = () => intro.showModal();
+
     const D = window.DATA;
-    const COLOURS = { "Recalibrate scales": "var(--blue)", "Tighten picking": "var(--amber)", "Check storage": "var(--red)", "No action": "var(--grey)" };
     const $ = (id) => document.getElementById(id);
     const inr = (x) => (x < 0 ? "-₹" : "₹") + Math.round(Math.abs(x)).toLocaleString("en-IN");
     const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-    let selected = null, rows = [], showAll = false;
 
+    // ---- Customer view: one 500 g tomato order from S44, a store the chart flags for its scale. ----
+    // Price from data/skus.csv (F01); 365 g = average reported weight of tomato weight complaints at the 3 scale stores (complaints.csv).
+    const STORE = "S44", PRICE = 32, LIGHT_G = 365, MIN_G = Math.round(D.packs.Tomato * 0.98);
+    const tomatoComplaints = (D.worst[STORE].find((w) => w.name === "Tomato" && w.reason === "underweight") || {}).complaints;
+    const LABELS = ["You order", "Picker packs it", "Rider delivers", "You open the bag"];
+    const ACTIONS = ["Place the order", "Pack it at the store", "Deliver it", "Open the bag"];
+    const EVENTS = {
+      today: ["Tomato 500 g, ₹32, from S44 in South Delhi", "The store's scale reads light. Nobody re-weighs the pack", `The pack leaves at about ${LIGHT_G} g`, "The tomatoes look light. You raise it in chat"],
+      new: ["Tomato 500 g, ₹32, from S44 in South Delhi", `S44 is flagged for its scale. The picker weighs every tomato pack and rejects anything under ${MIN_G} g`, "The pack leaves at full weight", "A full 500 g. Nothing to report"],
+    };
+    let mode = "new", t = 0, reported = false;
+
+    const step = (state, text) => `<li class="${state}"><span class="sd"></span><span>${text}</span></li>`;
+    function phone() {
+      const item = `<div class="acard"><div class="item"><b>Tomato</b><span class="price">₹${PRICE}</span><p>500 g</p><p>Qty 1</p></div><p>Delivering from store ${STORE}, South Delhi</p></div>`;
+      let s;
+      if (t === 0) s = `<div class="status st-wait"><strong>Cart: 1 item, ₹${PRICE}</strong><p>Ready to check out.</p></div>`;
+      else if (t === 1) s = `<div class="status st-wait"><strong>Order placed</strong><p>Your order is being packed.</p></div>`;
+      else if (t === 2 && mode === "new") s = `<div class="status st-ok"><strong>Packed and weighed: 500 g</strong><p>Every weighed item is checked before it leaves the store.</p></div>`;
+      else if (t === 2) s = `<div class="status st-wait"><strong>Packed</strong><p>Your order will leave the store soon.</p></div>`;
+      else if (t === 3) s = `<div class="status st-wait"><strong>Order delivered</strong><p>Enjoy your order.</p></div>`;
+      else if (mode === "new") s = `<div class="status st-ok"><strong>Tomato 500 g, full weight</strong><p>Firm, and the right amount for dinner.</p></div>`;
+      else if (!reported) s = `<div class="status st-bad"><strong>The tomatoes look light</strong><p>Some are soft. You have no kitchen scale to prove the weight.</p></div><button class="abtn pulse" id="report">Report an issue</button>`;
+      else s = `<div class="status st-bad"><strong>Refund of ₹${PRICE} on its way</strong><p>Your money is back, but dinner is still short.</p></div>`;
+      const c = (n) => (t >= n ? "done" : "");
+      const bad = mode === "today" && t >= 4;
+      return item + s + `<div class="acard"><ol class="steps">${step(c(1), "Order placed")}${step(c(2), mode === "new" && t >= 2 ? "Packed and weighed" : "Packed")}${step(c(3), "Delivered")}${step(bad ? "warn" : c(4), bad ? "Item issue reported" : "Items checked")}</ol></div>`;
+    }
+    function render() {
+      $("screen").innerHTML = phone();
+      $("clock").innerHTML = LABELS.map((l, i) => `<li class="${i < t - 1 ? "past" : i === t - 1 ? "now" : ""}${mode === "today" && i >= 1 && i < t ? " bad" : ""}"><b>${l}</b><span>${i < t ? EVENTS[mode][i] : ""}</span></li>`).join("");
+      const end = t === LABELS.length;
+      $("next").disabled = end;
+      $("next").classList.toggle("pulse", !end);
+      $("next").textContent = end ? "Order complete" : ACTIONS[t];
+      const tip = mode === "today" && end && !reported ? "Tap \"Report an issue\" in the phone, as the customer would."
+        : mode === "today" && end ? `You get ₹${PRICE} back, and S44 sends the next light pack tomorrow: it had ${tomatoComplaints} tomato weight complaints in 4 weeks. Now open the Blinkit team view.`
+        : end ? "The light pack never left the store. Tap \"Today's store\" above to see what happens now."
+        : t === 0 ? `You are the customer. Tap "${ACTIONS[t]}" and follow the pack.`
+        : `Tap "${ACTIONS[t]}".`;
+      $("howto").innerHTML = "<b>How to try it</b>";
+      $("howto").append(tip);
+      if ($("report")) $("report").onclick = () => { reported = true; track("feature_used", { feature: "report_issue" }); render(); };
+    }
+    $("next").onclick = () => { t++; track("step_done", { step: `order_${t}`, mode }); render(); };
+    $("restart").onclick = () => { t = 0; reported = false; render(); };
+    document.querySelectorAll("input[name=mode]").forEach((r) => (r.onchange = () => { mode = r.value; t = 0; reported = false; track("step_done", { step: `mode_${mode}` }); render(); }));
+    render();
+
+    // ---- One switch between the customer view (default) and the Blinkit team view. ----
+    function showView(which) {
+      const team = which === "team";
+      $("cust").hidden = team; $("team").hidden = !team;
+      $("viewtoggle").setAttribute("aria-checked", team);
+      document.querySelector(".side-c").classList.toggle("on", !team);
+      document.querySelector(".side-t").classList.toggle("on", team);
+      $("live-hint").textContent = team ? "Change a filter or a slider: every number recomputes from the sample stores." : "Follow one tomato order from the store to the kitchen.";
+      if (team) drawChart();
+      track("feature_used", { feature: "switch_view", view: which });
+    }
+    $("viewtoggle").onclick = () => showView($("team").hidden ? "team" : "cust");
+    document.querySelectorAll(".viewswitch .side").forEach((e) => (e.onclick = () => showView(e.dataset.view)));
+
+    // ---- Dark theme by default, remembered per browser. ----
+    function setTheme(dark) {
+      document.documentElement.dataset.theme = dark ? "dark" : "light";
+      $("themetoggle").setAttribute("aria-checked", dark);
+      localStorage.setItem("theme", dark ? "dark" : "light");
+    }
+    $("themetoggle").onclick = () => setTheme(document.documentElement.dataset.theme !== "dark");
+    setTheme(document.documentElement.dataset.theme === "dark");
+
+    // ---- Team view: same rules as analysis.py (p_chart, action, tradeoff), in plan.js. ----
+    const COLOURS = { "Recalibrate scales": "var(--blue)", "Tighten picking": "var(--amber)", "Check storage": "var(--red)", "No action": "var(--grey)" };
+    let selected = null, rows = [], showAll = false;
+    const fmt = (v) => Math.round(v).toLocaleString("en-IN");
+    $("src-note").textContent = `Synthetic, not Blinkit data: ${D.stores.length} Delhi NCR dark stores, ${fmt(D.stores.reduce((a, s) => a + s.fresh_orders, 0))} fresh orders and ${fmt(D.stores.reduce((a, s) => a + s.complaints, 0))} fresh complaints, 5 Oct to 1 Nov 2026. Shaped to public facts; complaint and loss rates are my assumptions.`;
     [...new Set(D.stores.map((s) => s.zone))].sort().forEach((z) => $("zone").add(new Option(z, z)));
-    $("catch").value = D.defaults.catch * 100;
-    $("reject").value = D.defaults.reject_per_prevented;
-    $("scale").value = D.defaults.scale_fix * 100;
+    function setDefaults() {
+      $("catch").value = D.defaults.catch * 100;
+      $("reject").value = D.defaults.reject_per_prevented;
+      $("scale").value = D.defaults.scale_fix * 100;
+      $("zone").value = ""; $("reason").value = "all";
+    }
+    setDefaults();
     $("legend").innerHTML = Object.entries(COLOURS).map(([a, c]) => `<span><i style="background:${c}"></i>${a}</span>`).join("");
 
-    function render() {
+    function renderTeam() {
       const all = flagStores(D.stores, $("reason").value, D.medianLoss);
       const zone = $("zone").value;
       rows = all.filter((s) => !zone || s.zone === zone).sort((a, b) => b.rate - a.rate);
@@ -230,9 +535,9 @@
       const sx = (v) => L + ((v - x0) / (x1 - x0 || 1)) * (W - L - R);
       const sy = (v) => H - B - (v / y1) * (H - B - T);
       let g = "";
-      for (let v = 0; v <= y1; v += y1 / 4) g += `<line x1="${L}" x2="${W - R}" y1="${sy(v)}" y2="${sy(v)}" stroke="#ececea"/><text x="${L - 6}" y="${sy(v) + 4}" text-anchor="end">${v.toFixed(0)}</text>`;
+      for (let v = 0; v <= y1; v += y1 / 4) g += `<line x1="${L}" x2="${W - R}" y1="${sy(v)}" y2="${sy(v)}" stroke="var(--line)"/><text x="${L - 6}" y="${sy(v) + 4}" text-anchor="end">${v.toFixed(0)}</text>`;
       for (let v = x0; v <= x1 + 1e-9; v += 0.5) g += `<text x="${sx(v)}" y="${H - B + 16}" text-anchor="middle">${v.toFixed(1)}%</text>`;
-      g += `<line x1="${sx(D.medianLoss)}" x2="${sx(D.medianLoss)}" y1="${T}" y2="${H - B}" stroke="#c9c9c4" stroke-dasharray="3 3"/>`;
+      g += `<line x1="${sx(D.medianLoss)}" x2="${sx(D.medianLoss)}" y1="${T}" y2="${H - B}" stroke="var(--bar)" stroke-dasharray="3 3"/>`;
       g += `<text x="${W - R}" y="${H - 4}" text-anchor="end">Inventory loss, % of fresh sales</text>`;
       g += `<text x="${L}" y="${T + 2}" dx="6">Complaints per 1,000 fresh orders</text>`;
       g += [...rows].sort((a, b) => (a.store_id === selected) - (b.store_id === selected)).map((s) =>
@@ -253,31 +558,40 @@
         `<li>${esc(CHECK[w.reason](w.name))} <span class="muted">${w.complaints} ${w.reason} complaints</span></li>`).join("");
     }
 
-    document.addEventListener("click", (e) => {
+    $("team").addEventListener("click", (e) => {
       const id = e.target.closest("[data-store]")?.dataset.store;
-      if (id) { selected = id; render(); }
+      if (id) { selected = id; renderTeam(); }
     });
-    ["zone", "reason", "catch", "reject", "scale"].forEach((id) => $(id).addEventListener("input", render));
-    $("more").onclick = () => { showAll = !showAll; render(); };
-    addEventListener("resize", drawChart);
+    ["zone", "reason", "catch", "reject", "scale"].forEach((id) => $(id).addEventListener("input", () => { renderTeam(); track("step_done", { step: `team_${id}` }); }));
+    $("more").onclick = () => { showAll = !showAll; renderTeam(); };
+    addEventListener("resize", () => { if (!$("team").hidden) drawChart(); });
 
     $("copy").onclick = async () => {
       const list = rows.filter((s) => s.flagged).map((s) => `${s.store_id} (${s.zone}): ${s.action}, ${s.rate.toFixed(1)} complaints per 1,000 fresh orders`).join("\n");
+      track("feature_used", { feature: "copy_visit_list" });
       try { await navigator.clipboard.writeText(list || "No stores above their limit."); $("copied").textContent = "Visit list copied."; }
       catch { $("copied").textContent = "Could not copy. Allow clipboard access and try again."; }
     };
-
-    render();
-
-    // Intro dialog from project.json (copied next to this page by check.sh); shown once per browser.
-    const intro = $("intro");
-    fetch("project.json").then((r) => r.json()).then(({ intro: i }) => {
-      const items = [["The problem", i.problem], ["Evidence", i.evidence], ["What this does", i.solution], ["Try first", i.tryFirst]];
-      $("intro-body").innerHTML = items.map(([k]) => `<dt>${k}</dt><dd></dd>`).join("");
-      document.querySelectorAll("#intro-body dd").forEach((dd, n) => (dd.textContent = items[n][1]));
-      if (!localStorage.getItem("introSeen")) { intro.showModal(); localStorage.setItem("introSeen", "1"); }
-    }).catch(() => {});
-    $("about").onclick = () => intro.showModal();
+    renderTeam();
+    if (location.hash === "#team") showView("team");   // direct link to the team view
+  </script>
+  <script src="guide.js"></script>
+  <script>
+    // ---- Guide: one step at a time, it rings the next thing to tap and moves on when the visitor does it. ----
+    Guide.init({
+      reset: () => { showView("cust"); $("m-new").checked = true; mode = "new"; t = 0; reported = false; render(); setDefaults(); renderTeam(); },
+      steps: [
+        { el: "#next", text: "Tap the green \"Place the order\" button", why: "You order 500 g of tomatoes from store S44.", done: () => mode === "new" && t >= 1 },
+        { el: "#next", text: "Tap \"Pack it at the store\"", why: "S44 is flagged for its scale, so the picker weighs every pack.", done: () => mode === "new" && t >= 2 },
+        { el: "#next", text: "Tap \"Deliver it\", then \"Open the bag\"", why: "The light pack was rejected before it left.", done: () => mode === "new" && t >= 4, count: () => `${Math.max(0, t - 2)} of 2 taps` },
+        { el: "label[for=m-today]", text: "Now tap \"Today's store\" to compare", why: "The same order from S44 as it works today.", done: () => mode === "today" },
+        { el: "#next", text: "Tap the green button until you open the bag", why: "Nobody re-weighs the pack, so it leaves light.", done: () => mode === "today" && t >= 4, count: () => `${t} of 4 taps` },
+        { el: "#report", text: "Tap \"Report an issue\" in the phone", why: "This is where today's fix ends: a refund.", done: () => reported },
+        { el: "#viewtoggle", text: "Flip this switch to the Blinkit team view", why: "Which stores send light or soft produce, and the fix for each.", done: () => !$("team").hidden },
+        { el: "#reject", text: "Drag \"Units thrown out per complaint prevented\"", why: "Stricter picking throws out stock. Watch the net fall.", done: () => +$("reject").value !== D.defaults.reject_per_prevented },
+        { el: ".verify p", text: "Every number links to its SQL and CSV here", why: "That's the whole prototype. Tap \"Guide me\" any time to go again.", finish: true },
+      ],
+    });
   </script>
 </body>
 </html>
